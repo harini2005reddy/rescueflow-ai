@@ -1,0 +1,11 @@
+from backend.app.models.shipment import Shipment
+from backend.app.models.conversation import Conversation
+from backend.app.models.message import Message
+from backend.app.models.action import Action
+
+__all__ = [
+    "Shipment",
+    "Conversation",
+    "Message",
+    "Action",
+]

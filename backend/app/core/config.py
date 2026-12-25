@@ -6,11 +6,18 @@ class Settings(BaseSettings):
     APP_NAME: str = "RescueFlow AI"
     ENVIRONMENT: str = "development"
 
+    # TMS configuration
     TMS_BASE_URL: str = "https://d2fx6o52qv8n2b.cloudfront.net"
     TMS_API_KEY: str = ""
-
     TMS_TIMEOUT: float = 15.0
     TMS_MAX_RETRIES: int = 3
+
+    # PostgreSQL configuration
+    DB_HOST: str = "localhost"
+    DB_PORT: int = 5432
+    DB_NAME: str = "rescueflow"
+    DB_USER: str = "rescueflow_user"
+    DB_PASSWORD: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",
