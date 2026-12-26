@@ -1,0 +1,178 @@
+
+import re
+import unicodedata
+
+from backend.app.ai.state import ConversationState
+
+
+YES_PHRASES = [
+    # English
+    "yes",
+    "yes please",
+    "yeah",
+    "yep",
+    "sure",
+    "confirm",
+    "confirmed",
+    "go ahead",
+    "please proceed",
+    "do it",
+    "okay",
+    "ok",
+
+    # Hinglish
+    "haan",
+    "han",
+    "haan ji",
+    "ha bilkul",
+    "kar do",
+    "theek hai",
+    "thik hai",
+    "bilkul",
+    "ji haan",
+
+    # Hindi
+    "हाँ",
+    "हां",
+    "जी हाँ",
+    "जी हां",
+    "बिल्कुल",
+    "ठीक है",
+    "कर दीजिए",
+    "पक्का",
+
+    # Tamil
+    "ஆம்",
+    "ஆமாம்",
+    "சரி",
+    "செய்யுங்கள்",
+    "உறுதி",
+]
+
+
+NO_PHRASES = [
+    # English
+    "no",
+    "no thanks",
+    "no please",
+    "don't",
+    "do not",
+    "cancel",
+    "not now",
+    "stop",
+    "reject",
+    "i don't agree",
+
+    # Hinglish
+    "nahi",
+    "nahin",
+    "mat karo",
+    "cancel karo",
+    "nahi chahiye",
+
+    # Hindi
+    "नहीं",
+    "नही",
+    "मत करो",
+    "रद्द करो",
+    "नहीं चाहिए",
+
+    # Tamil
+    "இல்லை",
+    "வேண்டாம்",
+    "செய்ய வேண்டாம்",
+    "ரத்து செய்யுங்கள்",
+]
+
+
+def normalize_message(message: str) -> str:
+    """Normalize customer response."""
+    message = unicodedata.normalize("NFKC", message)
+    message = message.casefold().strip()
+    message = re.sub(r"\s+", " ", message)
+    return message
+
+
+def matches_phrase(message: str, phrases: list[str]) -> bool:
+    """Match complete confirmation phrases."""
+    for phrase in phrases:
+        phrase = normalize_message(phrase)
+
+        pattern = (
+            r"(?<!\w)"
+            + re.escape(phrase)
+            + r"(?!\w)"
+        )
+
+        if re.search(pattern, message):
+            return True
+
+    return False
+
+
+def detect_confirmation(
+    state: ConversationState,
+) -> dict:
+    """
+    Detect customer confirmation only when an action
+    is explicitly awaiting confirmation.
+
+    Does not execute TMS actions.
+    """
+
+    message = normalize_message(
+        state.get("latest_message", "")
+    )
+
+    proposed_action = state.get("proposed_action")
+
+    # No pending action means a yes/no message is not confirmation.
+    if not proposed_action:
+        return {
+            "action_confirmed": False,
+            "current_state": "intent_detection",
+        }
+
+    # Require an explicit confirmation-pending state.
+    if state.get("current_state") != "awaiting_confirmation":
+        return {
+            "action_confirmed": False,
+            "current_state": "intent_detection",
+        }
+
+    if not message:
+        return {
+            "action_confirmed": False,
+            "current_state": "awaiting_confirmation",
+        }
+
+    # Negative responses take priority over positive matches.
+    if matches_phrase(message, NO_PHRASES):
+        return {
+            "action_confirmed": False,
+            "current_state": "action_rejected",
+            "response": (
+                "No problem. I will not make this delivery change. "
+                "Let me know if you need anything else."
+            ),
+        }
+
+    if matches_phrase(message, YES_PHRASES):
+        return {
+            "action_confirmed": True,
+            "current_state": "action_confirmed",
+            "response": (
+                "Thank you for confirming. "
+                "I will now process your request."
+            ),
+        }
+
+    # Ambiguous response: ask for explicit confirmation.
+    return {
+        "action_confirmed": False,
+        "current_state": "awaiting_confirmation",
+        "response": (
+            "Please reply YES to confirm the proposed action "
+            "or NO to cancel it."
+        ),
+    }

@@ -1,7 +1,7 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy import DateTime, ForeignKey, String, Text, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.database.session import Base
@@ -11,7 +11,8 @@ class Conversation(Base):
     __tablename__ = "conversations"
 
     id: Mapped[int] = mapped_column(
-        primary_key=True, index=True
+        primary_key=True,
+        index=True,
     )
 
     shipment_id: Mapped[int] = mapped_column(
@@ -21,16 +22,31 @@ class Conversation(Base):
     )
 
     language: Mapped[str] = mapped_column(
-        String(30), default="en", nullable=False
+        String(30),
+        default="en",
+        nullable=False,
     )
 
     status: Mapped[str] = mapped_column(
-        String(30), default="active", nullable=False
+        String(30),
+        default="active",
+        nullable=False,
     )
 
-    current_state: Mapped[str | None] = mapped_column(String(100))
+    current_state: Mapped[str | None] = mapped_column(
+        String(100),
+    )
 
-    handover_reason: Mapped[str | None] = mapped_column(Text)
+    handover_reason: Mapped[str | None] = mapped_column(
+        Text,
+    )
+
+    # Stores persistent LangGraph conversation state.
+    state_data: Mapped[dict] = mapped_column(
+        JSON,
+        default=dict,
+        nullable=False,
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

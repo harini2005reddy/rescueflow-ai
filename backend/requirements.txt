@@ -9,3 +9,5 @@ tenacity
 python-dotenv
 pytest
 pytest-asyncio
+langgraph
+langchain-openai

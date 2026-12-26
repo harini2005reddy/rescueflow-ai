@@ -1,6 +1,8 @@
+import hashlib
 
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from typing import Any, Awaitable, Callable, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Header, Depends
@@ -13,7 +15,9 @@ from backend.app.database.session import get_db
 from backend.app.models.shipment import Shipment
 from backend.app.models.action import Action
 from backend.app.services.action_service import ActionService
-
+from backend.app.models.conversation import Conversation
+from backend.app.models.message import Message
+from backend.app.ai.graph import process_message
 
 # ==================================================
 # APPLICATION LIFECYCLE
@@ -32,6 +36,43 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+INDIA_TZ = ZoneInfo("Asia/Kolkata")
+
+def india_today() -> date:
+    """Return the current calendar date in the TMS operating timezone."""
+    return datetime.now(INDIA_TZ).date()
+
+
+def is_uncertain_tms_outcome(exc: Exception) -> bool:
+    """Return True when a TMS error does not prove the write was rejected.
+
+    Gateway/server errors and transport failures can happen after the upstream
+    service has received a write. Keep these actions locked for reconciliation.
+    Definitive ordinary 4xx responses (except timeout/rate-limit cases) are
+    treated as rejected requests.
+    """
+    response = getattr(exc, "response", None)
+    status_code = getattr(response, "status_code", None)
+
+    if status_code is not None:
+        return status_code >= 500 or status_code in {408, 425, 429}
+
+    uncertain_exception_names = {
+        "TimeoutError",
+        "ConnectError",
+        "ReadError",
+        "WriteError",
+        "NetworkError",
+        "RemoteProtocolError",
+        "PoolTimeout",
+        "ConnectTimeout",
+        "ReadTimeout",
+        "WriteTimeout",
+    }
+
+    return isinstance(exc, TimeoutError) or type(exc).__name__ in uncertain_exception_names
 
 
 # ==================================================
@@ -67,7 +108,14 @@ class OptOutRequest(BaseModel):
 class RTORequest(BaseModel):
     reason: str = Field(min_length=3, max_length=250)
     confirmed: bool
+class CreateConversationRequest(BaseModel):
+    awb: str = Field(min_length=5, max_length=100)
+    customer_name: str = Field(default="Customer", max_length=150)
+    ndr_reason: str = Field(default="Delivery failed", max_length=250)
 
+
+class CustomerMessageRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
 
 # ==================================================
 # DATABASE HELPERS
@@ -114,6 +162,7 @@ async def execute_tracked_action(
     request_data: dict[str, Any],
     operation: Callable[[], Awaitable[dict[str, Any]]],
     db: Session,
+    conversation_id: int | None = None,
 ) -> dict[str, Any]:
 
     existing = ActionService.get_by_idempotency_key(
@@ -178,7 +227,7 @@ async def execute_tracked_action(
         action, created = ActionService.create_or_get_action(
             db,
             shipment_id=shipment.id,
-            conversation_id=None,
+            conversation_id=conversation_id,
             action_type=action_type,
             idempotency_key=idempotency_key,
             request_data=request_data,
@@ -225,21 +274,48 @@ async def execute_tracked_action(
             "tms_result": result,
         }
 
-    except Exception:
+    except Exception as exc:
+        error_details = f"{type(exc).__name__}: {str(exc)}"
+        uncertain = is_uncertain_tms_outcome(exc)
+
+        print("\n========== TMS ACTION ERROR ==========")
+        print("AWB:", awb)
+        print("Action:", action_type)
+        print("Error:", error_details)
+
+        # Print the HTTP response without exposing credentials.
+        response = getattr(exc, "response", None)
+        if response is not None:
+            print("HTTP Status:", response.status_code)
+            print("TMS Response:", response.text[:1000])
+
+        print("Outcome classification:", "pending_verification" if uncertain else "failed")
+        print("======================================\n")
+
         try:
-            ActionService.mark_failed(
-                db,
-                action,
-                "TMS operation failed or returned an error.",
-            )
+            if uncertain:
+                ActionService.mark_pending_verification(
+                    db,
+                    action,
+                    error_details,
+                )
+            else:
+                ActionService.mark_failed(
+                    db,
+                    action,
+                    error_details,
+                )
         except Exception:
             db.rollback()
 
         raise HTTPException(
             status_code=502,
-            detail="Unable to complete the requested TMS operation.",
+            detail=(
+                "TMS outcome is unknown and requires verification."
+                if uncertain
+                else "TMS rejected the requested operation."
+            ),
         )
-
 
 # ==================================================
 # HEALTH ENDPOINTS
@@ -384,7 +460,7 @@ async def schedule_reattempt(
             detail="Customer confirmation is required before rescheduling.",
         )
 
-    if request.date < date.today():
+    if request.date < india_today():
         raise HTTPException(
             status_code=400,
             detail="Reattempt date cannot be in the past.",
@@ -560,3 +636,686 @@ async def confirm_rto(
         ),
         db=db,
     )
+
+# ==================================================
+# CONVERSATION MANAGEMENT
+# ==================================================
+
+@app.post("/api/conversations")
+async def create_conversation(
+    request: CreateConversationRequest,
+    db: Session = Depends(get_db),
+):
+    """
+    Create a conversation for an AWB.
+
+    Verify the shipment with the TMS before creating
+    the local conversation.
+    """
+
+    try:
+        tms_result = await app.state.tms.get_shipment(
+            request.awb
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to verify shipment with the TMS.",
+        )
+
+    try:
+        shipment = get_or_create_shipment(
+            db,
+            request.awb,
+            tms_result,
+        )
+
+        initial_state = {
+            "conversation_id": "",
+            "awb": request.awb,
+            "customer_name": request.customer_name,
+            "messages": [],
+            "latest_message": "",
+            "ndr_reason": request.ndr_reason,
+            "language": "english",
+            "current_state": "new",
+            "is_opted_out": False,
+            "is_abusive": False,
+            "requires_human": False,
+            "action_confirmed": False,
+            "missing_fields": [],
+        }
+
+        conversation = Conversation(
+            shipment_id=shipment.id,
+            language="english",
+            status="active",
+            current_state="new",
+            state_data=initial_state,
+        )
+
+        db.add(conversation)
+        db.commit()
+        db.refresh(conversation)
+
+        initial_state["conversation_id"] = str(
+            conversation.id
+        )
+
+        conversation.state_data = initial_state
+        db.commit()
+
+        return {
+            "conversation_id": conversation.id,
+            "awb": request.awb,
+            "customer_name": request.customer_name,
+            "status": conversation.status,
+            "current_state": conversation.current_state,
+            "message": "Conversation created successfully.",
+        }
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to create conversation.",
+        )
+
+
+# ==================================================
+# GET CONVERSATION
+# ==================================================
+
+@app.get("/api/conversations/{conversation_id}")
+async def get_conversation(
+    conversation_id: int,
+    db: Session = Depends(get_db),
+):
+    """Retrieve conversation details and message history."""
+
+    conversation = db.execute(
+        select(Conversation).where(
+            Conversation.id == conversation_id
+        )
+    ).scalar_one_or_none()
+
+    if conversation is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found.",
+        )
+
+    return {
+        "conversation_id": conversation.id,
+        "shipment_id": conversation.shipment_id,
+        "language": conversation.language,
+        "status": conversation.status,
+        "current_state": conversation.current_state,
+        "handover_reason": conversation.handover_reason,
+        "messages": [
+            {
+                "id": message.id,
+                "role": message.role,
+                "content": message.content,
+                "language": message.language,
+                "created_at": message.created_at.isoformat(),
+            }
+            for message in conversation.messages
+        ],
+    }
+
+
+# ==================================================
+# CUSTOMER MESSAGE PROCESSING
+# ==================================================
+
+
+@app.post("/api/conversations/{conversation_id}/messages")
+async def send_conversation_message(
+    conversation_id: int,
+    request: CustomerMessageRequest,
+    db: Session = Depends(get_db),
+):
+    """Process customer messages and execute confirmed reattempts."""
+
+    conversation = db.execute(
+        select(Conversation).where(
+            Conversation.id == conversation_id
+        )
+    ).scalar_one_or_none()
+
+    if conversation is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found.",
+        )
+
+    if conversation.status != "active":
+        raise HTTPException(
+            status_code=409,
+            detail="This conversation is not active.",
+        )
+
+    shipment = db.execute(
+        select(Shipment).where(
+            Shipment.id == conversation.shipment_id
+        )
+    ).scalar_one_or_none()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Associated shipment not found.",
+        )
+
+    state = dict(conversation.state_data or {})
+    state["conversation_id"] = str(conversation.id)
+    state["awb"] = shipment.awb
+
+    history = list(state.get("messages", []))
+    customer_message = request.text.strip()
+
+    customer_record = Message(
+        conversation_id=conversation.id,
+        role="customer",
+        content=customer_message,
+        language=state.get("language", "english"),
+    )
+
+    db.add(customer_record)
+    db.flush()
+
+    history.append({
+        "role": "customer",
+        "content": customer_message,
+    })
+
+    state["messages"] = history
+    state["latest_message"] = customer_message
+
+    try:
+        # 1. Process the customer message through LangGraph.
+        result = process_message(state)
+
+        response_text = result.get(
+            "response",
+            "Could you please provide more information?",
+        )
+
+        action_result = None
+        action_status = None
+
+        # 2. Execute only a customer-confirmed reattempt.
+        if (
+            result.get("action_confirmed") is True
+            and result.get("proposed_action") == "reattempt"
+        ):
+            date_value = result.get("reattempt_date")
+            slot = result.get("reattempt_slot")
+
+            if not date_value or not slot:
+                response_text = (
+                    "I need your preferred delivery date and "
+                    "time slot before scheduling the reattempt."
+                )
+
+                result["current_state"] = "awaiting_details"
+                result["action_confirmed"] = False
+                result["missing_fields"] = [
+                    field
+                    for field, value in (
+                        ("reattempt_date", date_value),
+                        ("reattempt_slot", slot),
+                    )
+                    if not value
+                ]
+
+            else:
+                try:
+                    requested_date = date.fromisoformat(
+                        str(date_value)
+                    )
+
+                    if requested_date < india_today():
+                        raise ValueError(
+                            "Requested delivery date is in the past."
+                        )
+
+                    if slot not in (
+                        "morning",
+                        "afternoon",
+                        "evening",
+                    ):
+                        raise ValueError(
+                            "Invalid delivery slot."
+                        )
+
+                    payload = {
+                        "date": requested_date.isoformat(),
+                        "slot": slot,
+                        "note": (
+                            "Customer confirmed delivery reattempt "
+                            "through RescueFlow AI."
+                        ),
+                    }
+
+                    # Same conversation + same request = same key.
+                    idempotency_key = (
+                        f"rf-conv-{conversation.id}-reattempt-"
+                        f"{payload['date']}-{payload['slot']}"
+                    )
+
+                    action_result = await execute_tracked_action(
+                        awb=shipment.awb,
+                        action_type="reattempt",
+                        idempotency_key=idempotency_key,
+                        request_data=payload,
+                        operation=lambda: (
+                            app.state.tms.schedule_reattempt(
+                                awb=shipment.awb,
+                                date=payload["date"],
+                                slot=payload["slot"],
+                                note=payload["note"],
+                                idempotency_key=idempotency_key,
+                            )
+                        ),
+                        db=db,
+                        conversation_id=conversation.id,
+                    )
+
+                    action_status = "success"
+
+                    response_text = (
+                        "Your delivery reattempt has been "
+                        "successfully scheduled for "
+                        f"{payload['date']} during the "
+                        f"{slot} slot. Thank you for confirming!"
+                    )
+
+                    result["current_state"] = "action_completed"
+                    result["action_status"] = action_status
+                    result["action_result"] = action_result
+
+                except Exception as exc:
+                    print("\n========== CONVERSATION ACTION FAILURE ==========")
+                    print("Conversation ID:", conversation.id)
+                    print("AWB:", shipment.awb)
+                    print("Error type:", type(exc).__name__)
+                    print("Error:", str(exc)[:1000])
+                    print("=================================================\n")
+
+                    # Read the persisted action status. Uncertain outcomes
+                    # remain locked and require reconciliation; never retry
+                    # them automatically or tell the customer they succeeded.
+                    action_record = ActionService.get_by_idempotency_key(
+                        db,
+                        idempotency_key,
+                    )
+                    action_status = (
+                        action_record.status
+                        if action_record is not None
+                        else "pending_verification"
+                    )
+
+                    response_text = (
+                        "I couldn't verify the rescheduling with "
+                        "our delivery system. I'm forwarding your "
+                        "request to our support team."
+                    )
+
+                    result["current_state"] = "human_handover"
+                    result["requires_human"] = True
+                    result["handover_reason"] = (
+                        "TMS action requires verification by support."
+                    )
+                    result["action_status"] = action_status
+                    result["action_error_type"] = type(exc).__name__
+                    result["action_result"] = None
+
+                    conversation.status = "human_handover"
+
+        # Execute a customer-confirmed address update.
+        elif (
+            result.get("action_confirmed") is True
+            and result.get("proposed_action") == "address_update"
+        ):
+            line1 = (result.get("address_line1") or "").strip()
+            landmark = (result.get("landmark") or "").strip()
+            city = (result.get("city") or "").strip()
+            pincode = (result.get("pincode") or "").strip()
+
+            required = {
+                "address_line1": line1,
+                "landmark": landmark,
+                "city": city,
+                "pincode": pincode,
+            }
+
+            missing = [name for name, value in required.items() if not value]
+
+            if missing:
+                response_text = (
+                    "I still need your complete address, including "
+                    "street, landmark, city and six-digit pincode."
+                )
+                result["current_state"] = "awaiting_details"
+                result["action_confirmed"] = False
+                result["missing_fields"] = missing
+
+            else:
+                address_fingerprint = hashlib.sha256(
+                    f"{line1}|{landmark}|{city}|{pincode}".encode()
+                ).hexdigest()[:16]
+
+                idempotency_key = (
+                    f"rf-conv-{conversation.id}-address-"
+                    f"{address_fingerprint}"
+                )
+
+                try:
+                    serviceability = await app.state.tms.check_pincode(
+                        pincode
+                    )
+
+                    if not (
+                        serviceability.get("valid") is True
+                        and serviceability.get("serviceable") is True
+                    ):
+                        response_text = (
+                            "Sorry, this pincode is not currently "
+                            "serviceable. Please provide another address."
+                        )
+                        result["current_state"] = "awaiting_details"
+                        result["action_confirmed"] = False
+                        result["action_status"] = "not_executed"
+
+                    else:
+                        payload = {
+                            "line1": line1,
+                            "landmark": landmark,
+                            "city": city,
+                            "pincode": pincode,
+                        }
+
+                        action_result = await execute_tracked_action(
+                            awb=shipment.awb,
+                            action_type="address_update",
+                            idempotency_key=idempotency_key,
+                            request_data=payload,
+                            operation=lambda: app.state.tms.update_address(
+                                awb=shipment.awb,
+                                line1=line1,
+                                landmark=landmark,
+                                city=city,
+                                pincode=pincode,
+                                idempotency_key=idempotency_key,
+                            ),
+                            db=db,
+                            conversation_id=conversation.id,
+                        )
+
+                        action_status = "success"
+                        response_text = (
+                            "Your delivery address has been successfully "
+                            "updated. Thank you for confirming."
+                        )
+                        result["current_state"] = "action_completed"
+                        result["action_status"] = action_status
+                        result["action_result"] = action_result
+
+                except Exception as exc:
+                    print(
+                        "ADDRESS UPDATE FAILURE:",
+                        conversation.id,
+                        shipment.awb,
+                        type(exc).__name__,
+                        str(exc)[:1000],
+                    )
+
+                    action_record = ActionService.get_by_idempotency_key(
+                        db,
+                        idempotency_key,
+                    )
+                    action_status = (
+                        action_record.status
+                        if action_record is not None
+                        else "pending_verification"
+                    )
+
+                    response_text = (
+                        "I couldn't verify the address update with our "
+                        "delivery system. I'm forwarding your request "
+                        "to our support team."
+                    )
+                    result["current_state"] = "human_handover"
+                    result["requires_human"] = True
+                    result["handover_reason"] = (
+                        "Address update requires TMS verification."
+                    )
+                    result["action_status"] = action_status
+                    result["action_result"] = None
+                    conversation.status = "human_handover"
+
+        # Execute a customer-confirmed COD-to-prepaid conversion.
+        elif (
+            result.get("action_confirmed") is True
+            and result.get("proposed_action") == "prepaid"
+        ):
+            idempotency_key = f"rf-conv-{conversation.id}-prepaid"
+
+            try:
+                action_result = await execute_tracked_action(
+                    awb=shipment.awb,
+                    action_type="prepaid",
+                    idempotency_key=idempotency_key,
+                    request_data={"mode": "prepaid"},
+                    operation=lambda: app.state.tms.change_payment_mode(
+                        awb=shipment.awb,
+                        idempotency_key=idempotency_key,
+                    ),
+                    db=db,
+                    conversation_id=conversation.id,
+                )
+
+                action_status = "success"
+                response_text = (
+                    "Your payment mode has been successfully changed "
+                    "from Cash on Delivery to prepaid. Thank you!"
+                )
+
+                result["current_state"] = "action_completed"
+                result["action_status"] = action_status
+                result["action_result"] = action_result
+
+            except Exception as exc:
+                print(
+                    "PREPAID CONVERSION FAILURE:",
+                    conversation.id,
+                    shipment.awb,
+                    type(exc).__name__,
+                    str(exc)[:1000],
+                )
+
+                action_record = ActionService.get_by_idempotency_key(
+                    db,
+                    idempotency_key,
+                )
+
+                action_status = (
+                    action_record.status
+                    if action_record is not None
+                    else "pending_verification"
+                )
+
+                response_text = (
+                    "I couldn't verify the payment-mode change with "
+                    "our delivery system. I'm forwarding your request "
+                    "to our support team."
+                )
+
+                result["current_state"] = "human_handover"
+                result["requires_human"] = True
+                result["handover_reason"] = (
+                    "Prepaid conversion requires TMS verification."
+                )
+                result["action_status"] = action_status
+                result["action_result"] = None
+                conversation.status = "human_handover"
+
+        # Execute a customer-confirmed Return to Origin request.
+        elif (
+            result.get("action_confirmed") is True
+            and result.get("proposed_action") == "rto_request"
+        ):
+            reason = (
+                result.get("rto_reason")
+                or "Customer requested return to origin."
+            )
+
+            idempotency_key = f"rf-conv-{conversation.id}-rto"
+
+            try:
+                action_result = await execute_tracked_action(
+                    awb=shipment.awb,
+                    action_type="rto",
+                    idempotency_key=idempotency_key,
+                    request_data={"reason": reason},
+                    operation=lambda: app.state.tms.confirm_rto(
+                        awb=shipment.awb,
+                        reason=reason,
+                        idempotency_key=idempotency_key,
+                    ),
+                    db=db,
+                    conversation_id=conversation.id,
+                )
+
+                action_status = "success"
+                response_text = (
+                    "Your return request has been successfully "
+                    "submitted to our delivery system."
+                )
+
+                result["current_state"] = "action_completed"
+                result["action_status"] = action_status
+                result["action_result"] = action_result
+
+            except Exception as exc:
+                print(
+                    "RTO ACTION FAILURE:",
+                    conversation.id,
+                    shipment.awb,
+                    type(exc).__name__,
+                    str(exc)[:1000],
+                )
+
+                action_record = ActionService.get_by_idempotency_key(
+                    db,
+                    idempotency_key,
+                )
+
+                action_status = (
+                    action_record.status
+                    if action_record is not None
+                    else "pending_verification"
+                )
+
+                response_text = (
+                    "I couldn't verify your return request with "
+                    "our delivery system. I'm forwarding it to "
+                    "our support team for verification."
+                )
+
+                result["current_state"] = "human_handover"
+                result["requires_human"] = True
+                result["handover_reason"] = (
+                    "RTO request requires TMS verification."
+                )
+                result["action_status"] = action_status
+                result["action_result"] = None
+                conversation.status = "human_handover"
+
+        # 3. Save the assistant response.
+        assistant_record = Message(
+            conversation_id=conversation.id,
+            role="assistant",
+            content=response_text,
+            language=result.get(
+                "language",
+                conversation.language,
+            ),
+        )
+
+        db.add(assistant_record)
+
+        history.append({
+            "role": "assistant",
+            "content": response_text,
+        })
+
+        # 4. Persist the updated AI workflow state.
+        result["messages"] = history
+        result["latest_message"] = customer_message
+
+        conversation.state_data = dict(result)
+
+        conversation.current_state = result.get(
+            "current_state",
+            "active",
+        )
+
+        conversation.language = result.get(
+            "language",
+            conversation.language,
+        )
+
+        conversation.handover_reason = result.get(
+            "handover_reason"
+        )
+
+        if conversation.current_state == "human_handover":
+            conversation.status = "human_handover"
+
+        elif conversation.current_state == "opted_out":
+            conversation.status = "opted_out"
+        elif conversation.current_state == "abuse_closed":
+            conversation.status = "abuse_closed"
+
+        db.commit()
+        db.refresh(assistant_record)
+
+        return {
+            "conversation_id": conversation.id,
+            "awb": shipment.awb,
+            "response": response_text,
+            "language": conversation.language,
+            "current_state": conversation.current_state,
+            "requires_human": result.get(
+                "requires_human",
+                False,
+            ),
+            "action_confirmed": result.get(
+                "action_confirmed",
+                False,
+            ),
+            "proposed_action": result.get(
+                "proposed_action"
+            ),
+            "action_status": action_status,
+            "action_result": action_result,
+            "missing_fields": result.get(
+                "missing_fields",
+                [],
+            ),
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to process the customer message.",
+        )

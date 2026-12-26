@@ -30,10 +30,8 @@ class ActionService:
         idempotency_key: str,
         request_data: dict[str, Any],
     ) -> tuple[Action, bool]:
-        """
-        Returns (action, created).
-        created=True means this request owns the new pending action.
-        """
+        """Return an existing action or create a pending action."""
+
         existing = ActionService.get_by_idempotency_key(
             db, idempotency_key
         )
@@ -60,7 +58,6 @@ class ActionService:
         except IntegrityError:
             db.rollback()
 
-            # Another request may have inserted the same key.
             existing = ActionService.get_by_idempotency_key(
                 db, idempotency_key
             )
@@ -91,6 +88,21 @@ class ActionService:
         error_message: str,
     ) -> Action:
         action.status = "failed"
+        action.error_message = error_message[:2000]
+
+        db.commit()
+        db.refresh(action)
+        return action
+
+    @staticmethod
+    def mark_pending_verification(
+        db: Session,
+        action: Action,
+        error_message: str,
+    ) -> Action:
+        """Record an uncertain upstream outcome requiring reconciliation."""
+
+        action.status = "pending_verification"
         action.error_message = error_message[:2000]
 
         db.commit()

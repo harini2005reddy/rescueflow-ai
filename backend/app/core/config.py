@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     DB_NAME: str = "rescueflow"
     DB_USER: str = "rescueflow_user"
     DB_PASSWORD: str = ""
+    LLM_API_KEY: str = ""
+    LLM_BASE_URL: str = "https://api.groq.com/openai/v1"
+    LLM_MODEL: str = "openai/gpt-oss-20b"
+    LLM_PROVIDER: str = "groq"
 
     model_config = SettingsConfigDict(
         env_file=".env",
