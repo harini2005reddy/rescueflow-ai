@@ -4,6 +4,10 @@ import unicodedata
 
 from backend.app.ai.state import ConversationState
 from backend.app.ai.safety_classifier import classify_safety
+from backend.app.ai.response_templates import (
+    format_response,
+    format_transaction_message,
+)
 
 
 def normalize_message(message: str) -> str:
@@ -40,6 +44,12 @@ def detect_opt_out(message: str) -> bool:
         "cancel messages",
         "stop messages",
         "end messages",
+
+        # Hindi exact commands
+        "बंद करो",
+        "मैसेज बंद करो",
+        "संदेश बंद करें",
+        "संदेश बंद करो",
     }
 
     if normalized in exact_commands:
@@ -71,6 +81,11 @@ def detect_opt_out(message: str) -> bool:
         "मुझे संदेश मत भेजिए",
         "मैसेज भेजना बंद करो",
         "मुझे संपर्क मत करें",
+        "मुझे मैसेज मत भेजो",
+        "मुझे संदेश मत भेजें",
+        "आगे संदेश न भेजें",
+        "आगे मैसेज न भेजें",
+        "मुझे मैसेज न करें",
 
         # Tamil
         "செய்தி அனுப்புவதை நிறுத்துங்கள்",
@@ -158,47 +173,39 @@ def detect_abuse(message: str) -> bool:
     return contains_phrase(normalized, abusive_terms)
 
 
-def build_opt_out_result() -> dict:
+def build_opt_out_result(language: str = 'english') -> dict:
     return {
         "intent": "opt_out",
         "is_opted_out": True,
         "is_abusive": False,
         "requires_human": False,
         "handover_reason": None,
-        "response": (
-            "You have been unsubscribed from delivery notifications. "
-            "We will not send you further messages. Thank you."
+        "response": format_transaction_message(
+            "safety_opt_out", language
         ),
         "current_state": "opted_out",
     }
 
 
-def build_human_result(reason: str) -> dict:
+def build_human_result(reason: str, language: str = 'english') -> dict:
     return {
         "is_opted_out": False,
         "is_abusive": False,
         "requires_human": True,
         "handover_reason": reason,
-        "response": (
-            "Certainly. I am transferring your conversation "
-            "to our customer support team. "
-            "A team member will assist you."
-        ),
+        "response": format_response("human_handover", language),
         "current_state": "human_handover",
     }
 
 
-def build_abuse_result() -> dict:
+def build_abuse_result(language: str = 'english') -> dict:
     return {
         "is_opted_out": False,
         "is_abusive": True,
         "requires_human": False,
         "handover_reason": None,
-        "response": (
-            "We want to help resolve your delivery issue, "
-            "but we cannot continue with abusive language. "
-            "This automated conversation is now closed. "
-            "Please contact customer support if you need further help."
+        "response": format_transaction_message(
+            "safety_abuse_closed", language
         ),
         "current_state": "abuse_closed",
     }
@@ -214,6 +221,7 @@ def check_safety(state: ConversationState) -> dict:
     Uncertain results are handed over to human support.
     """
 
+    language = state.get("language", "english")
     message = state.get("latest_message", "").strip()
 
     if not message:
@@ -223,16 +231,16 @@ def check_safety(state: ConversationState) -> dict:
 
     # Layer 1: Explicit opt-out.
     if detect_opt_out(message):
-        return build_opt_out_result()
+        return build_opt_out_result(language)
 
     # Layer 1: Known abusive expressions.
     if detect_abuse(message):
-        return build_abuse_result()
+        return build_abuse_result(language)
 
     # Layer 1: Known human requests.
     if detect_human_request(message):
         return build_human_result(
-            "Customer requested a human agent."
+            "Customer requested a human agent.", language
         )
 
     # Layer 2: LLM classification for less familiar expressions.
@@ -249,27 +257,27 @@ def check_safety(state: ConversationState) -> dict:
         or not 0 <= confidence <= 1
     ):
         return build_human_result(
-            "Invalid safety classifier confidence."
+            "Invalid safety classifier confidence.", language
         )
 
     # LLM opt-out: require strong confidence.
     if category == "opt_out" and confidence >= 0.85:
-        return build_opt_out_result()
+        return build_opt_out_result(language)
 
     # LLM human-request classification.
     if category == "human_request" and confidence >= 0.75:
         return build_human_result(
-            f"AI detected a human support request: {reasoning}"
+            f"AI detected a human support request: {reasoning}", language
         )
 
     # LLM abuse classification: require strong confidence.
     if category == "abusive" and confidence >= 0.85:
-        return build_abuse_result()
+        return build_abuse_result(language)
 
     # Uncertain or low-confidence classification.
     if category == "uncertain" or confidence < 0.75:
         return build_human_result(
-            f"Safety classification uncertain: {reasoning}"
+            f"Safety classification uncertain: {reasoning}", language
         )
 
     # Normal customer message.
@@ -284,5 +292,5 @@ def check_safety(state: ConversationState) -> dict:
 
     # Unknown category: fail safely.
     return build_human_result(
-        "Unrecognized safety classification."
+        "Unrecognized safety classification.", language
     )

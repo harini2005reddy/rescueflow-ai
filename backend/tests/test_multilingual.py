@@ -102,6 +102,11 @@ def test_multilingual_negative_confirmation(message):
         "STOP",
         "mujhe message mat bhejo",
         "मुझे मैसेज मत भेजो",
+        "बंद करो",
+        "मैसेज बंद करो",
+        "संदेश बंद करें",
+        "संदेश बंद करो",
+        "आगे संदेश न भेजें",
         "எனக்கு செய்தி அனுப்ப வேண்டாம்",
     ],
 )
@@ -130,3 +135,23 @@ def test_multilingual_human_handover(message):
 
     assert result["current_state"] == "human_handover"
     assert result["requires_human"] is True
+
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "बंद करो",
+        "मैसेज बंद करो",
+        "संदेश बंद करें",
+        "मुझे मैसेज मत भेजो",
+    ],
+)
+def test_hindi_opt_out_returns_hindi_response(message):
+    result = safety.check_safety({
+        "latest_message": message,
+        "language": "hindi",
+    })
+
+    assert result["current_state"] == "opted_out"
+    assert "अनसब्सक्राइब" in result["response"]

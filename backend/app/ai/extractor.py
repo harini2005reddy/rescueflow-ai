@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from typing import Optional, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from backend.app.ai.llm import llm
 from backend.app.ai.state import ConversationState
@@ -15,8 +15,6 @@ from backend.app.ai.state import ConversationState
 # ---------------------------------------------------------
 
 
-from typing import Literal
-from pydantic import BaseModel, Field, field_validator
 
 
 class ExtractedDetails(BaseModel):
@@ -113,6 +111,27 @@ def calculate_relative_date(
     return (
         current + timedelta(days=offset_days)
     ).isoformat()
+
+
+def adjust_delivery_date_for_sunday(date_value: str | None) -> str | None:
+    """Move a requested Sunday delivery to the following Monday.
+
+    The TMS does not offer Sunday delivery. Keep valid Monday-Saturday
+    dates unchanged. Invalid or missing date values are returned unchanged
+    so the normal required-field validation can handle them.
+    """
+    if not date_value or not isinstance(date_value, str):
+        return date_value
+
+    try:
+        requested_date = datetime.strptime(date_value.strip(), "%Y-%m-%d").date()
+    except ValueError:
+        return date_value
+
+    if requested_date.weekday() == 6:  # Sunday
+        requested_date += timedelta(days=1)
+
+    return requested_date.isoformat()
 
 
 def extract_weekday_date(
@@ -261,6 +280,13 @@ def build_fallback_result(
         if slot:
             data["reattempt_slot"] = slot
 
+    # The TMS does not deliver on Sundays. Normalize fallback dates too,
+    # including dates preserved from earlier conversation turns.
+    if intent == "reattempt":
+        data["reattempt_date"] = adjust_delivery_date_for_sunday(
+            data.get("reattempt_date")
+        )
+
     # Calculate missing required fields.
     missing = [
         field
@@ -328,14 +354,12 @@ def extract_customer_details(
     # Get current date and calculate reference dates.
     reference_date = get_current_date()
 
-    tomorrow_date = calculate_relative_date(
-        reference_date,
-        1,
+    tomorrow_date = adjust_delivery_date_for_sunday(
+        calculate_relative_date(reference_date, 1)
     )
 
-    day_after_tomorrow_date = calculate_relative_date(
-        reference_date,
-        2,
+    day_after_tomorrow_date = adjust_delivery_date_for_sunday(
+        calculate_relative_date(reference_date, 2)
     )
 
     yesterday_date = calculate_relative_date(
@@ -441,6 +465,8 @@ EXTRACTION RULES:
 22. Do not assume customer confirmation.
 23. Do not claim that payment succeeded.
 24. Do not claim that a TMS action was executed.
+25. Deliveries are available Monday through Saturday only; Sunday is not serviceable.
+26. If the requested delivery date is Sunday, use the following Monday and clearly state the adjusted date to the customer.
 
 REQUIRED FIELDS:
 
@@ -519,6 +545,12 @@ Return only the structured result.
             if slot:
                 data["reattempt_slot"] = slot
 
+            # Enforce the TMS calendar for all date sources: LLM extraction,
+            # preserved state, relative dates, and explicit weekday requests.
+            data["reattempt_date"] = adjust_delivery_date_for_sunday(
+                data.get("reattempt_date")
+            )
+
         # -------------------------------------------------
         # 10. Recalculate missing fields
         # -------------------------------------------------
@@ -551,10 +583,11 @@ Return only the structured result.
     # -----------------------------------------------------
 
     except Exception as exc:
-        print("\n--- EXTRACTION ERROR ---")
-        print("Error type:", type(exc).__name__)
-        print("Error details:", repr(exc))
-        print("------------------------\n")
+        import logging
+        logging.getLogger(__name__).error(
+            "Customer detail extraction failed (%s)",
+            type(exc).__name__,
+        )
 
         fallback = build_fallback_result(state, intent)
         fallback["extraction_error"] = type(exc).__name__

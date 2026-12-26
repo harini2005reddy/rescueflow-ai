@@ -11,13 +11,15 @@ from backend.app.core.config import settings
 class TMSClient:
     """
     Client for communicating with the Delivery TMS API.
+    Supports configurable API keys, retries, rate limiting,
+    pagination, and idempotent writes.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, api_key: str | None = None) -> None:
         self.client = httpx.AsyncClient(
             base_url=settings.TMS_BASE_URL.rstrip("/"),
             headers={
-                "Authorization": f"Bearer {settings.TMS_API_KEY}",
+                "Authorization": f"Bearer {api_key or settings.TMS_API_KEY}",
                 "Accept": "application/json",
                 "Content-Type": "application/json",
             },
@@ -55,7 +57,6 @@ class TMSClient:
         )
 
         for attempt in range(settings.TMS_MAX_RETRIES):
-
             try:
                 # Enforce request spacing.
                 async with self._rate_lock:
@@ -139,17 +140,23 @@ class TMSClient:
         status: str = "open",
         page: int = 1,
         per_page: int = 50,
+        awb: str | None = None,
     ) -> dict[str, Any]:
-        """Retrieve one page of NDR records."""
+        """Retrieve one page of NDR records, optionally filtered by AWB."""
+
+        params = {
+            "status": status,
+            "page": page,
+            "per_page": per_page,
+        }
+
+        if awb:
+            params["awb"] = awb
 
         return await self._request(
             "GET",
             "/v1/ndr",
-            params={
-                "status": status,
-                "page": page,
-                "per_page": per_page,
-            },
+            params=params,
         )
 
     async def get_all_open_ndrs(self) -> list[dict[str, Any]]:

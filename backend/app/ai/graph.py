@@ -96,66 +96,53 @@ def extraction_node(state: ConversationState) -> dict:
 # ---------------------------------------------------------
 
 def action_proposal_node(state: ConversationState) -> dict:
-    """
-    Prepare a customer-facing action proposal.
+    """Prepare a customer-facing proposal in the customer's language."""
 
-    This node does not execute any TMS action.
-    It only asks the customer for confirmation.
-    """
+    from backend.app.ai.response_templates import format_response
 
     intent = state.get("intent")
+    language = state.get("language", "english")
 
     if intent == "reattempt":
-
-        response = (
-            f"We can arrange another delivery attempt for "
-            f"{state.get('reattempt_date')} "
-            f"during the {state.get('reattempt_slot')} slot. "
-            "Would you like me to confirm this request?"
+        response = format_response(
+            "reattempt_proposal",
+            language,
+            date=state.get("reattempt_date") or "",
+            slot=state.get("reattempt_slot") or "",
         )
 
     elif intent == "address_update":
-
         address = state.get("address_line1", "")
         landmark = state.get("landmark")
         city = state.get("city", "")
         pincode = state.get("pincode", "")
 
-        address_text = f"{address}, "
-
+        address_parts = [part for part in [address] if part]
         if landmark:
-            address_text += f"near {landmark}, "
+            address_parts.append(f"near {landmark}")
+        if city:
+            address_parts.append(city)
+        if pincode:
+            address_parts.append(pincode)
 
-        address_text += f"{city} - {pincode}"
+        address_text = ", ".join(address_parts)
 
-        response = (
-            f"Would you like me to update your delivery "
-            f"address to: {address_text}?"
+        response = format_response(
+            "address_proposal",
+            language,
+            address=address_text,
         )
 
     elif intent == "prepaid":
-
-        response = (
-            "Would you like to switch this order "
-            "from Cash on Delivery to prepaid payment?"
-        )
+        response = format_response("prepaid_proposal", language)
 
     elif intent == "rto_request":
-
-        response = (
-            "Are you sure you want to cancel the delivery "
-            "and request that the shipment be returned "
-            "to the seller?"
-        )
+        response = format_response("rto_proposal", language)
 
     else:
-
         return {
             "current_state": "intent_detected",
-            "response": (
-                "Could you please explain how I can help "
-                "with your delivery?"
-            ),
+            "response": format_response("generic_help", language),
         }
 
     return {
@@ -185,7 +172,9 @@ def confirmation_node(state: ConversationState) -> dict:
 # ---------------------------------------------------------
 
 def human_handover_node(state: ConversationState) -> dict:
-    """Prepare a human support handover."""
+    """Prepare a human support handover in the customer's language."""
+
+    from backend.app.ai.response_templates import format_response
 
     reason = state.get(
         "handover_reason",
@@ -195,10 +184,9 @@ def human_handover_node(state: ConversationState) -> dict:
     return {
         "requires_human": True,
         "handover_reason": reason,
-        "response": (
-            "Your conversation needs assistance from our "
-            "support team. We are transferring it to a "
-            "human agent."
+        "response": format_response(
+            "human_handover",
+            state.get("language", "english"),
         ),
         "current_state": "human_handover",
     }
@@ -211,10 +199,14 @@ def human_handover_node(state: ConversationState) -> dict:
 def clarification_node(state: ConversationState) -> dict:
     """Ask the customer for the next missing field."""
 
-    question = state.get(
-        "clarification_question",
-        "Could you please provide the missing information?",
-    )
+    from backend.app.ai.response_templates import format_response
+
+    question = state.get("clarification_question")
+    if not question:
+        question = format_response(
+            "generic_clarification",
+            state.get("language", "english"),
+        )
 
     return {
         "response": question,

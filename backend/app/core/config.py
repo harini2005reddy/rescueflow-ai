@@ -22,11 +22,17 @@ class Settings(BaseSettings):
     LLM_BASE_URL: str = "https://api.groq.com/openai/v1"
     LLM_MODEL: str = "openai/gpt-oss-20b"
     LLM_PROVIDER: str = "groq"
+        # Reminder configuration
+    REMINDER_ENABLED: bool = True
+    REMINDER_DELAY_SECONDS: int = 86400
+    REMINDER_POLL_INTERVAL_SECONDS: int = 30
 
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+            # Reminder configuration
+
     )
 
 

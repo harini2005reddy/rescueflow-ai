@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from backend.app.ai.llm import llm
-
+from backend.app.ai.pii_masker import mask_pii
 
 class SafetyResult(BaseModel):
     category: Literal[
@@ -43,7 +43,7 @@ def classify_safety(message: str) -> dict:
     """
 
     message = message.strip()
-
+    safe_message = mask_pii(message)
     if not message:
         return {
             "category": "uncertain",
@@ -111,7 +111,7 @@ Important rules:
 
 Customer message:
 <customer_message>
-{message}
+{safe_message}
 </customer_message>
 """
 

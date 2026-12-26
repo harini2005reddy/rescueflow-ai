@@ -1,0 +1,52 @@
+databases:
+  - name: rescueflow-db
+    databaseName: rescueflow
+    user: rescueflow_user
+    plan: free
+
+services:
+  - type: web
+    name: rescueflow-api
+    runtime: python
+    plan: free
+    rootDir: .
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: alembic upgrade head && uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.13
+      - key: ENVIRONMENT
+        value: production
+      - key: DB_HOST
+        fromDatabase:
+          name: rescueflow-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: rescueflow-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: rescueflow-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: rescueflow-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: rescueflow-db
+          property: password
+      - key: TMS_BASE_URL
+        value: https://d2fx6o52qv8n2b.cloudfront.net
+      - key: TMS_API_KEY
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_MODEL
+        value: openai/gpt-oss-20b
+      - key: LLM_PROVIDER
+        value: groq

@@ -9,3 +9,6 @@ __all__ = [
     "Message",
     "Action",
 ]
+from backend.app.models.reminder import Reminder
+
+__all__.append("Reminder")

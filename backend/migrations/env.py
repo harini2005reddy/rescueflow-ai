@@ -6,7 +6,7 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 
 from backend.app.database.session import Base, DATABASE_URL
-from backend.app.models import Shipment, Conversation, Message, Action
+from backend.app.models import Shipment, Conversation, Message, Action, Reminder
 
 
 # Alembic configuration

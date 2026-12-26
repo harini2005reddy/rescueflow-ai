@@ -151,7 +151,7 @@ def test_reattempt_success_and_action_persistence(
     )
 
     payload = {
-        "date": "2026-12-26",
+        "date": (main_module.india_today() + timedelta(days=1)).isoformat(),
         "slot": "morning",
         "note": "Pytest customer confirmation",
         "confirmed": True,
@@ -762,15 +762,16 @@ def test_conversation_504_triggers_human_handover(
     db_session.delete(conversation)
     db_session.delete(shipment)
     db_session.commit()
+
+
 def test_customer_opt_out_blocks_future_messages(
     client,
     db_session,
     monkeypatch,
 ):
-    from uuid import uuid4
-
     awb = f"RF-PYTEST-OPTOUT-{uuid4().hex[:8]}"
 
+    # Create test shipment.
     shipment = Shipment(
         awb=awb,
         brand="RescueFlow Test",
@@ -782,6 +783,7 @@ def test_customer_opt_out_blocks_future_messages(
     db_session.commit()
     db_session.refresh(shipment)
 
+    # Create active conversation.
     conversation = Conversation(
         shipment_id=shipment.id,
         language="english",
@@ -799,27 +801,40 @@ def test_customer_opt_out_blocks_future_messages(
     db_session.commit()
     db_session.refresh(conversation)
 
-    # Simulate the safety workflow recognizing STOP.
-    def mock_process_message(state):
-        return {
-            **state,
-            "response": (
-                "You have been unsubscribed from delivery notifications."
-            ),
-            "language": "english",
-            "current_state": "opted_out",
-            "is_opted_out": True,
-            "requires_human": False,
-            "action_confirmed": False,
-        }
+    # Simulate LangGraph recognizing STOP.
+    process_message_mock = lambda state: {
+        **state,
+        "response": (
+            "You have been unsubscribed from delivery notifications."
+        ),
+        "language": "english",
+        "current_state": "opted_out",
+        "is_opted_out": True,
+        "requires_human": False,
+        "action_confirmed": False,
+    }
 
-    mock_graph = monkeypatch.setattr(
+    monkeypatch.setattr(
         main_module,
         "process_message",
-        mock_process_message,
+        process_message_mock,
     )
 
-    # First message: customer opts out.
+    # Mock TMS opt-out API.
+    mock_opt_out = AsyncMock(
+        return_value={
+            "success": True,
+            "status": "OPTED_OUT",
+        }
+    )
+
+    monkeypatch.setattr(
+        main_module.app.state.tms,
+        "opt_out",
+        mock_opt_out,
+    )
+
+    # 1. Customer sends STOP.
     response = client.post(
         f"/api/conversations/{conversation.id}/messages",
         json={"text": "STOP"},
@@ -828,11 +843,29 @@ def test_customer_opt_out_blocks_future_messages(
     assert response.status_code == 200
     assert response.json()["current_state"] == "opted_out"
 
+    # 2. Verify TMS was called exactly once.
+    mock_opt_out.assert_awaited_once()
+
+    call_kwargs = mock_opt_out.await_args.kwargs
+    assert call_kwargs["awb"] == awb
+    assert call_kwargs["idempotency_key"]
+
+    # 3. Verify local opt-out status.
     db_session.refresh(conversation)
-
     assert conversation.status == "opted_out"
+    assert conversation.current_state == "opted_out"
 
-    # Second message must be rejected.
+    # 4. Verify action persistence.
+    action = (
+        db_session.query(Action)
+        .filter(Action.conversation_id == conversation.id)
+        .filter(Action.action_type == "opt_out")
+        .one()
+    )
+
+    assert action.status == "success"
+
+    # 5. Further customer messages must be rejected.
     blocked_response = client.post(
         f"/api/conversations/{conversation.id}/messages",
         json={"text": "Please reschedule my delivery."},
@@ -840,14 +873,15 @@ def test_customer_opt_out_blocks_future_messages(
 
     assert blocked_response.status_code == 409
 
-    # The AI workflow must not run for the second message.
-    # It should have been called only for STOP.
-    assert conversation.status == "opted_out"
+    # 6. Ensure TMS was not called again.
+    mock_opt_out.assert_awaited_once()
 
-    print("Customer opt-out: PASS")
-    print("Opt-out persistence: PASS")
+    print("Customer STOP detection: PASS")
+    print("TMS opt-out API call: PASS")
+    print("Opt-out action persistence: PASS")
     print("Future message blocking: PASS")
 
+    # Cleanup.
     messages = (
         db_session.query(Message)
         .filter(Message.conversation_id == conversation.id)
@@ -857,9 +891,12 @@ def test_customer_opt_out_blocks_future_messages(
     for message in messages:
         db_session.delete(message)
 
+    db_session.delete(action)
     db_session.delete(conversation)
     db_session.delete(shipment)
     db_session.commit()
+
+
 
 def test_customer_abuse_closes_conversation_and_blocks_future_messages(
     client,
@@ -1039,7 +1076,9 @@ def test_confirmed_prepaid_executes_tms_once(
     assert result["action_confirmed"] is True
     assert result["action_status"] == "success"
     assert result["current_state"] == "action_completed"
-    assert "successfully changed" in result["response"].lower()
+    assert "initiated" in result["response"].lower()
+    assert "payment is still pending" in result["response"].lower()
+    assert "payment completed" not in result["response"].lower()
 
     mock_tms_write.assert_awaited_once()
 

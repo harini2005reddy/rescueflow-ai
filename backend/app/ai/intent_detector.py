@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from backend.app.ai.llm import llm
 from backend.app.ai.state import ConversationState
-
+from backend.app.ai.pii_masker import mask_pii
 
 class IntentResult(BaseModel):
     intent: Literal[
@@ -207,20 +207,23 @@ def detect_intent(state: ConversationState) -> dict:
     if normalized in ACKNOWLEDGEMENTS:
         return {
             "intent": "other",
-            "language": "english",
+            "language": state.get("language", "english"),
             "requires_human": False,
             "handover_reason": None,
             "current_state": "intent_detected",
         }
 
-    history = format_conversation_history(
-        state.get("messages", [])
+    history = mask_pii(
+        format_conversation_history(
+            state.get("messages", [])
+        )
     )
 
-    ndr_reason = state.get(
-        "ndr_reason",
-        "Not provided",
+    ndr_reason = mask_pii(
+        str(state.get("ndr_reason", "Not provided"))
     )
+
+    safe_message = mask_pii(message)
 
     prompt = f"""
 You are the multilingual intent classification engine
@@ -302,7 +305,7 @@ NDR FAILURE REASON:
 {ndr_reason}
 
 LATEST CUSTOMER MESSAGE:
-{message}
+{safe_message}
 """
 
     try:

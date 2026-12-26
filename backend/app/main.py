@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 
 from contextlib import asynccontextmanager
@@ -18,7 +19,13 @@ from backend.app.services.action_service import ActionService
 from backend.app.models.conversation import Conversation
 from backend.app.models.message import Message
 from backend.app.ai.graph import process_message
-
+from backend.app.ai.pii_masker import safe_error_message
+from backend.app.ai.response_templates import format_response, normalize_language, format_transaction_message
+from backend.app.services.reminder_service import (
+    schedule_reminder,
+    process_due_reminders,
+)
+from backend.app.core.config import settings
 # ==================================================
 # APPLICATION LIFECYCLE
 # ==================================================
@@ -26,9 +33,42 @@ from backend.app.ai.graph import process_message
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.tms = TMSClient()
-    yield
-    await app.state.tms.close()
+    app.state.eval_tms_clients = {}
 
+    async def reminder_worker():
+        while True:
+            try:
+                await asyncio.to_thread(process_due_reminders)
+            except Exception:
+                import logging
+                logging.getLogger(__name__).exception(
+                    "Reminder worker failed."
+                )
+
+            await asyncio.sleep(
+                settings.REMINDER_POLL_INTERVAL_SECONDS
+            )
+
+    reminder_task = None
+
+    if settings.REMINDER_ENABLED:
+        reminder_task = asyncio.create_task(reminder_worker())
+
+    try:
+        yield
+    finally:
+        if reminder_task is not None:
+            reminder_task.cancel()
+            try:
+                await reminder_task
+            except asyncio.CancelledError:
+                pass
+
+        for client in app.state.eval_tms_clients.values():
+            await client.close()
+
+        app.state.eval_tms_clients.clear()
+        await app.state.tms.close()
 
 app = FastAPI(
     title="RescueFlow AI",
@@ -36,7 +76,11 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
-
+def get_conversation_tms_client(conversation_id: int) -> TMSClient:
+    return app.state.eval_tms_clients.get(
+        conversation_id,
+        app.state.tms,
+    )
 
 INDIA_TZ = ZoneInfo("Asia/Kolkata")
 
@@ -112,11 +156,14 @@ class CreateConversationRequest(BaseModel):
     awb: str = Field(min_length=5, max_length=100)
     customer_name: str = Field(default="Customer", max_length=150)
     ndr_reason: str = Field(default="Delivery failed", max_length=250)
+    language: Literal["english", "hindi", "hinglish", "tamil"] = "english"
 
 
 class CustomerMessageRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
-
+class EvalConversationRequest(BaseModel):
+    awb: str = Field(min_length=5, max_length=100)
+    tms_api_key: str = Field(min_length=1, max_length=500)
 # ==================================================
 # DATABASE HELPERS
 # ==================================================
@@ -275,21 +322,23 @@ async def execute_tracked_action(
         }
 
     except Exception as exc:
-        error_details = f"{type(exc).__name__}: {str(exc)}"
+        error_details = safe_error_message(
+            f"{type(exc).__name__}: {str(exc)}"
+        )
         uncertain = is_uncertain_tms_outcome(exc)
 
         print("\n========== TMS ACTION ERROR ==========")
-        print("AWB:", awb)
         print("Action:", action_type)
-        print("Error:", error_details)
+        print("Error type:", type(exc).__name__)
 
-        # Print the HTTP response without exposing credentials.
         response = getattr(exc, "response", None)
         if response is not None:
             print("HTTP Status:", response.status_code)
-            print("TMS Response:", response.text[:1000])
 
-        print("Outcome classification:", "pending_verification" if uncertain else "failed")
+        print(
+            "Outcome classification:",
+            "pending_verification" if uncertain else "failed",
+        )
         print("======================================\n")
 
         try:
@@ -677,7 +726,7 @@ async def create_conversation(
             "messages": [],
             "latest_message": "",
             "ndr_reason": request.ndr_reason,
-            "language": "english",
+            "language": request.language,
             "current_state": "new",
             "is_opted_out": False,
             "is_abusive": False,
@@ -688,7 +737,7 @@ async def create_conversation(
 
         conversation = Conversation(
             shipment_id=shipment.id,
-            language="english",
+            language=request.language,
             status="active",
             current_state="new",
             state_data=initial_state,
@@ -704,7 +753,7 @@ async def create_conversation(
 
         conversation.state_data = initial_state
         db.commit()
-
+        schedule_reminder(db, conversation.id)
         return {
             "conversation_id": conversation.id,
             "awb": request.awb,
@@ -720,7 +769,163 @@ async def create_conversation(
             status_code=500,
             detail="Unable to create conversation.",
         )
+@app.post("/api/eval/conversations")
+async def create_eval_conversation(
+    request: EvalConversationRequest,
+    db: Session = Depends(get_db),
+):
+    """
+    Start an evaluator conversation using the supplied TMS API key.
+    """
 
+    if not request.tms_api_key.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="A valid TMS API key is required.",
+        )
+
+    eval_tms = TMSClient(api_key=request.tms_api_key)
+
+    try:
+        # Find the requested open NDR.
+        ndr_result = await eval_tms.list_ndrs(
+            status="open",
+            page=1,
+            per_page=50,
+            awb=request.awb,
+        )
+
+        ndr_records = ndr_result.get("data", [])
+
+        ndr = next(
+            (
+                record
+                for record in ndr_records
+                if record.get("awb") == request.awb
+            ),
+            None,
+        )
+
+        if ndr is None:
+            raise HTTPException(
+                status_code=404,
+                detail="No open NDR found for this AWB.",
+            )
+
+        # Fetch shipment information using the same credentials.
+        tms_result = await eval_tms.get_shipment(request.awb)
+
+        shipment = get_or_create_shipment(
+            db,
+            request.awb,
+            tms_result,
+        )
+
+        customer = ndr.get("customer") or {}
+
+        if isinstance(customer, dict):
+            customer_name = (
+                customer.get("name")
+                or customer.get("customer_name")
+                or "Customer"
+            )
+            preferred_language = normalize_language(
+                customer.get("preferred_language")
+                or customer.get("language")
+            )
+        else:
+            customer_name = str(customer) if customer else "Customer"
+            preferred_language = "english"
+
+        reason = (
+            ndr.get("courier_remark")
+            or ndr.get("reason_code")
+            or "Delivery attempt unsuccessful"
+        )
+
+        initial_state = {
+            "conversation_id": "",
+            "awb": request.awb,
+            "customer_name": customer_name,
+            "messages": [],
+            "latest_message": "",
+            "ndr_reason": reason,
+            "language": preferred_language,
+            "current_state": "new",
+            "is_opted_out": False,
+            "is_abusive": False,
+            "requires_human": False,
+            "action_confirmed": False,
+            "missing_fields": [],
+        }
+
+        conversation = Conversation(
+            shipment_id=shipment.id,
+            language=preferred_language,
+            status="active",
+            current_state="new",
+            state_data=initial_state,
+        )
+
+        db.add(conversation)
+        db.commit()
+        db.refresh(conversation)
+
+        initial_state["conversation_id"] = str(conversation.id)
+
+        # Create and persist the opening message.
+        opening_message = format_response(
+            "opening",
+            preferred_language,
+            customer_name=customer_name,
+            reason=reason,
+        )
+
+        initial_state["messages"] = [
+            {
+                "role": "assistant",
+                "content": opening_message,
+            }
+        ]
+
+        conversation.state_data = initial_state
+
+        db.add(
+            Message(
+                conversation_id=conversation.id,
+                role="assistant",
+                content=opening_message,
+                language="english",
+            )
+        )
+
+        db.commit()
+        schedule_reminder(db, conversation.id)
+        # Keep the client for subsequent evaluator messages.
+        app.state.eval_tms_clients[conversation.id] = eval_tms
+
+        return {
+            "conversation_id": conversation.id,
+            "messages": [
+                {
+                    "text": opening_message,
+                }
+            ],
+        }
+
+    except HTTPException:
+        db.rollback()
+        await eval_tms.close()
+        raise
+
+    except Exception:
+        db.rollback()
+        await eval_tms.close()
+
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to start evaluator conversation.",
+        )
 
 # ==================================================
 # GET CONVERSATION
@@ -789,7 +994,7 @@ async def send_conversation_message(
             status_code=404,
             detail="Conversation not found.",
         )
-
+    tms_client = get_conversation_tms_client(conversation.id)
     if conversation.status != "active":
         raise HTTPException(
             status_code=409,
@@ -845,8 +1050,71 @@ async def send_conversation_message(
         action_result = None
         action_status = None
 
-        # 2. Execute only a customer-confirmed reattempt.
+        # 2. Process customer opt-out before any delivery action.
         if (
+            result.get("is_opted_out") is True
+            or result.get("current_state") == "opted_out"
+        ):
+            result["current_state"] = "opted_out"
+            result["is_opted_out"] = True
+            result["action_confirmed"] = False
+
+            idempotency_key = (
+                f"rf-conv-{conversation.id}-opt-out"
+            )
+
+            try:
+                action_result = await execute_tracked_action(
+                    awb=shipment.awb,
+                    action_type="opt_out",
+                    idempotency_key=idempotency_key,
+                    request_data={},
+                    operation=lambda: tms_client.opt_out(
+                        awb=shipment.awb,
+                        idempotency_key=idempotency_key,
+                    ),
+                    db=db,
+                    conversation_id=conversation.id,
+                )
+
+                action_status = "success"
+
+                response_text = format_transaction_message(
+                    "opt_out_success",
+                    result.get("language", conversation.language),
+                )
+
+            except Exception as exc:
+                print(
+                    "TMS OPT-OUT FAILURE:",
+                    "Conversation ID:", conversation.id,
+                    "Error type:", type(exc).__name__,
+                )
+
+                action_record = (
+                    ActionService.get_by_idempotency_key(
+                        db,
+                        idempotency_key,
+                    )
+                )
+
+                action_status = (
+                    action_record.status
+                    if action_record is not None
+                    else "pending_verification"
+                )
+
+                # Keep local opt-out active even if TMS is unavailable.
+                response_text = format_transaction_message(
+                    "opt_out_pending",
+                    result.get("language", conversation.language),
+                )
+
+            result["action_status"] = action_status
+            result["action_result"] = action_result
+
+        # 3. Execute only a customer-confirmed reattempt.
+        elif (
             result.get("action_confirmed") is True
             and result.get("proposed_action") == "reattempt"
         ):
@@ -854,9 +1122,9 @@ async def send_conversation_message(
             slot = result.get("reattempt_slot")
 
             if not date_value or not slot:
-                response_text = (
-                    "I need your preferred delivery date and "
-                    "time slot before scheduling the reattempt."
+                response_text = format_transaction_message(
+                    "reattempt_missing",
+                    result.get("language", conversation.language),
                 )
 
                 result["current_state"] = "awaiting_details"
@@ -911,7 +1179,7 @@ async def send_conversation_message(
                         idempotency_key=idempotency_key,
                         request_data=payload,
                         operation=lambda: (
-                            app.state.tms.schedule_reattempt(
+                            tms_client.schedule_reattempt(
                                 awb=shipment.awb,
                                 date=payload["date"],
                                 slot=payload["slot"],
@@ -925,11 +1193,11 @@ async def send_conversation_message(
 
                     action_status = "success"
 
-                    response_text = (
-                        "Your delivery reattempt has been "
-                        "successfully scheduled for "
-                        f"{payload['date']} during the "
-                        f"{slot} slot. Thank you for confirming!"
+                    response_text = format_transaction_message(
+                        "reattempt_success",
+                        result.get("language", conversation.language),
+                        date=payload["date"],
+                        slot=slot,
                     )
 
                     result["current_state"] = "action_completed"
@@ -937,36 +1205,36 @@ async def send_conversation_message(
                     result["action_result"] = action_result
 
                 except Exception as exc:
-                    print("\n========== CONVERSATION ACTION FAILURE ==========")
-                    print("Conversation ID:", conversation.id)
-                    print("AWB:", shipment.awb)
-                    print("Error type:", type(exc).__name__)
-                    print("Error:", str(exc)[:1000])
-                    print("=================================================\n")
-
-                    # Read the persisted action status. Uncertain outcomes
-                    # remain locked and require reconciliation; never retry
-                    # them automatically or tell the customer they succeeded.
-                    action_record = ActionService.get_by_idempotency_key(
-                        db,
-                        idempotency_key,
+                    print(
+                        "REATTEMPT FAILURE:",
+                        "Conversation ID:", conversation.id,
+                        "Error type:", type(exc).__name__,
                     )
+
+                    # Never automatically retry an uncertain TMS write.
+                    action_record = (
+                        ActionService.get_by_idempotency_key(
+                            db,
+                            idempotency_key,
+                        )
+                    )
+
                     action_status = (
                         action_record.status
                         if action_record is not None
                         else "pending_verification"
                     )
 
-                    response_text = (
-                        "I couldn't verify the rescheduling with "
-                        "our delivery system. I'm forwarding your "
-                        "request to our support team."
+                    response_text = format_transaction_message(
+                        "action_verification_pending",
+                        result.get("language", conversation.language),
                     )
 
                     result["current_state"] = "human_handover"
                     result["requires_human"] = True
                     result["handover_reason"] = (
-                        "TMS action requires verification by support."
+                        "TMS reattempt action requires verification "
+                        "by support."
                     )
                     result["action_status"] = action_status
                     result["action_error_type"] = type(exc).__name__
@@ -994,9 +1262,9 @@ async def send_conversation_message(
             missing = [name for name, value in required.items() if not value]
 
             if missing:
-                response_text = (
-                    "I still need your complete address, including "
-                    "street, landmark, city and six-digit pincode."
+                response_text = format_transaction_message(
+                    "address_missing",
+                    result.get("language", conversation.language),
                 )
                 result["current_state"] = "awaiting_details"
                 result["action_confirmed"] = False
@@ -1013,7 +1281,7 @@ async def send_conversation_message(
                 )
 
                 try:
-                    serviceability = await app.state.tms.check_pincode(
+                    serviceability = await tms_client.check_pincode(
                         pincode
                     )
 
@@ -1021,9 +1289,9 @@ async def send_conversation_message(
                         serviceability.get("valid") is True
                         and serviceability.get("serviceable") is True
                     ):
-                        response_text = (
-                            "Sorry, this pincode is not currently "
-                            "serviceable. Please provide another address."
+                        response_text = format_transaction_message(
+                            "pincode_unserviceable",
+                            result.get("language", conversation.language),
                         )
                         result["current_state"] = "awaiting_details"
                         result["action_confirmed"] = False
@@ -1042,7 +1310,7 @@ async def send_conversation_message(
                             action_type="address_update",
                             idempotency_key=idempotency_key,
                             request_data=payload,
-                            operation=lambda: app.state.tms.update_address(
+                            operation=lambda: tms_client.update_address(
                                 awb=shipment.awb,
                                 line1=line1,
                                 landmark=landmark,
@@ -1055,9 +1323,9 @@ async def send_conversation_message(
                         )
 
                         action_status = "success"
-                        response_text = (
-                            "Your delivery address has been successfully "
-                            "updated. Thank you for confirming."
+                        response_text = format_transaction_message(
+                            "address_success",
+                            result.get("language", conversation.language),
                         )
                         result["current_state"] = "action_completed"
                         result["action_status"] = action_status
@@ -1066,10 +1334,8 @@ async def send_conversation_message(
                 except Exception as exc:
                     print(
                         "ADDRESS UPDATE FAILURE:",
-                        conversation.id,
-                        shipment.awb,
-                        type(exc).__name__,
-                        str(exc)[:1000],
+                        "Conversation ID:", conversation.id,
+                        "Error type:", type(exc).__name__,
                     )
 
                     action_record = ActionService.get_by_idempotency_key(
@@ -1082,10 +1348,9 @@ async def send_conversation_message(
                         else "pending_verification"
                     )
 
-                    response_text = (
-                        "I couldn't verify the address update with our "
-                        "delivery system. I'm forwarding your request "
-                        "to our support team."
+                    response_text = format_transaction_message(
+                        "action_verification_pending",
+                        result.get("language", conversation.language),
                     )
                     result["current_state"] = "human_handover"
                     result["requires_human"] = True
@@ -1109,7 +1374,7 @@ async def send_conversation_message(
                     action_type="prepaid",
                     idempotency_key=idempotency_key,
                     request_data={"mode": "prepaid"},
-                    operation=lambda: app.state.tms.change_payment_mode(
+                    operation=lambda: tms_client.change_payment_mode(
                         awb=shipment.awb,
                         idempotency_key=idempotency_key,
                     ),
@@ -1118,9 +1383,9 @@ async def send_conversation_message(
                 )
 
                 action_status = "success"
-                response_text = (
-                    "Your payment mode has been successfully changed "
-                    "from Cash on Delivery to prepaid. Thank you!"
+                response_text = format_transaction_message(
+                    "prepaid_pending",
+                    result.get("language", conversation.language),
                 )
 
                 result["current_state"] = "action_completed"
@@ -1130,10 +1395,8 @@ async def send_conversation_message(
             except Exception as exc:
                 print(
                     "PREPAID CONVERSION FAILURE:",
-                    conversation.id,
-                    shipment.awb,
-                    type(exc).__name__,
-                    str(exc)[:1000],
+                    "Conversation ID:", conversation.id,
+                    "Error type:", type(exc).__name__,
                 )
 
                 action_record = ActionService.get_by_idempotency_key(
@@ -1147,10 +1410,9 @@ async def send_conversation_message(
                     else "pending_verification"
                 )
 
-                response_text = (
-                    "I couldn't verify the payment-mode change with "
-                    "our delivery system. I'm forwarding your request "
-                    "to our support team."
+                response_text = format_transaction_message(
+                    "action_verification_pending",
+                    result.get("language", conversation.language),
                 )
 
                 result["current_state"] = "human_handover"
@@ -1180,7 +1442,7 @@ async def send_conversation_message(
                     action_type="rto",
                     idempotency_key=idempotency_key,
                     request_data={"reason": reason},
-                    operation=lambda: app.state.tms.confirm_rto(
+                    operation=lambda: tms_client.confirm_rto(
                         awb=shipment.awb,
                         reason=reason,
                         idempotency_key=idempotency_key,
@@ -1190,9 +1452,9 @@ async def send_conversation_message(
                 )
 
                 action_status = "success"
-                response_text = (
-                    "Your return request has been successfully "
-                    "submitted to our delivery system."
+                response_text = format_transaction_message(
+                    "rto_success",
+                    result.get("language", conversation.language),
                 )
 
                 result["current_state"] = "action_completed"
@@ -1202,10 +1464,8 @@ async def send_conversation_message(
             except Exception as exc:
                 print(
                     "RTO ACTION FAILURE:",
-                    conversation.id,
-                    shipment.awb,
-                    type(exc).__name__,
-                    str(exc)[:1000],
+                    "Conversation ID:", conversation.id,
+                    "Error type:", type(exc).__name__,
                 )
 
                 action_record = ActionService.get_by_idempotency_key(
@@ -1219,10 +1479,9 @@ async def send_conversation_message(
                     else "pending_verification"
                 )
 
-                response_text = (
-                    "I couldn't verify your return request with "
-                    "our delivery system. I'm forwarding it to "
-                    "our support team for verification."
+                response_text = format_transaction_message(
+                    "action_verification_pending",
+                    result.get("language", conversation.language),
                 )
 
                 result["current_state"] = "human_handover"
@@ -1319,3 +1578,30 @@ async def send_conversation_message(
             status_code=500,
             detail="Unable to process the customer message.",
         )
+@app.post("/api/eval/conversations/{conversation_id}/messages")
+async def send_eval_message(
+    conversation_id: int,
+    request: CustomerMessageRequest,
+    db: Session = Depends(get_db),
+):
+    """Evaluator-compatible customer message endpoint."""
+
+    if conversation_id not in app.state.eval_tms_clients:
+        raise HTTPException(
+            status_code=404,
+            detail="Evaluator conversation not found.",
+        )
+
+    result = await send_conversation_message(
+        conversation_id=conversation_id,
+        request=request,
+        db=db,
+    )
+
+    return {
+        "messages": [
+            {
+                "text": result["response"],
+            }
+        ]
+    }

@@ -3,6 +3,7 @@ import re
 import unicodedata
 
 from backend.app.ai.state import ConversationState
+from backend.app.ai.response_templates import format_transaction_message
 
 
 YES_PHRASES = [
@@ -151,9 +152,8 @@ def detect_confirmation(
         return {
             "action_confirmed": False,
             "current_state": "action_rejected",
-            "response": (
-                "No problem. I will not make this delivery change. "
-                "Let me know if you need anything else."
+            "response": format_transaction_message(
+                "confirmation_rejected", state.get("language", "english")
             ),
         }
 
@@ -161,9 +161,8 @@ def detect_confirmation(
         return {
             "action_confirmed": True,
             "current_state": "action_confirmed",
-            "response": (
-                "Thank you for confirming. "
-                "I will now process your request."
+            "response": format_transaction_message(
+                "confirmation_accepted", state.get("language", "english")
             ),
         }
 
@@ -171,8 +170,7 @@ def detect_confirmation(
     return {
         "action_confirmed": False,
         "current_state": "awaiting_confirmation",
-        "response": (
-            "Please reply YES to confirm the proposed action "
-            "or NO to cancel it."
+        "response": format_transaction_message(
+            "confirmation_unclear", state.get("language", "english")
         ),
     }
