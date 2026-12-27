@@ -17,6 +17,8 @@ YES_PHRASES = [
     "confirmed",
     "go ahead",
     "please proceed",
+    "please do",
+    "hanji",
     "do it",
     "okay",
     "ok",
@@ -77,12 +79,25 @@ NO_PHRASES = [
     "मत करो",
     "रद्द करो",
     "नहीं चाहिए",
+    "मत कीजिए",
 
     # Tamil
     "இல்லை",
     "வேண்டாம்",
     "செய்ய வேண்டாம்",
     "ரத்து செய்யுங்கள்",
+]
+
+
+UNCERTAIN_PHRASES = [
+    "maybe",
+    "I am not sure",
+    "not sure",
+    "unsure",
+    "okay maybe",
+    "shayad",
+    "सोचकर बताऊँगा",
+    "பிறகு சொல்கிறேன்",
 ]
 
 
@@ -145,6 +160,16 @@ def detect_confirmation(
         return {
             "action_confirmed": False,
             "current_state": "awaiting_confirmation",
+        }
+
+    # Uncertain responses must not be mistaken for confirmation.
+    if matches_phrase(message, UNCERTAIN_PHRASES):
+        return {
+            "action_confirmed": False,
+            "current_state": "awaiting_confirmation",
+            "response": format_transaction_message(
+                "confirmation_unclear", state.get("language", "english")
+            ),
         }
 
     # Negative responses take priority over positive matches.

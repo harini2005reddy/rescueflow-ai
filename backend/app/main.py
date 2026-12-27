@@ -161,6 +161,15 @@ class CreateConversationRequest(BaseModel):
 
 class CustomerMessageRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
+class TakeoverRequest(BaseModel):
+    agent_name: str = Field(default="Operations Team", min_length=1, max_length=100)
+
+
+class AgentMessageRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    agent_name: str = Field(default="Operations Team", min_length=1, max_length=100)
+
+
 class EvalConversationRequest(BaseModel):
     awb: str = Field(min_length=5, max_length=100)
     tms_api_key: str = Field(min_length=1, max_length=500)
@@ -415,6 +424,164 @@ async def get_ndrs(
         )
 
 
+
+
+# ==================================================
+# ANALYTICS
+# ==================================================
+
+@app.get("/api/analytics/overview")
+async def analytics_overview(
+    db: Session = Depends(get_db),
+):
+    """Combine live TMS NDR metrics with locally tracked operations."""
+
+    # Local database metrics.
+    shipments = db.execute(
+        select(Shipment)
+    ).scalars().all()
+
+    conversations = db.execute(
+        select(Conversation)
+    ).scalars().all()
+
+    actions = db.execute(
+        select(Action)
+    ).scalars().all()
+
+    contacted_shipment_ids = {
+        conversation.shipment_id
+        for conversation in conversations
+    }
+
+    action_status_counts = {
+        "success": 0,
+        "failed": 0,
+        "pending": 0,
+        "pending_verification": 0,
+    }
+
+    action_type_counts = {}
+
+    for action in actions:
+        action_status_counts[action.status] = (
+            action_status_counts.get(action.status, 0) + 1
+        )
+
+        action_type_counts[action.action_type] = (
+            action_type_counts.get(action.action_type, 0) + 1
+        )
+
+    conversation_status_counts = {}
+
+    for conversation in conversations:
+        conversation_status_counts[conversation.status] = (
+            conversation_status_counts.get(
+                conversation.status, 0
+            ) + 1
+        )
+
+    successful_interventions = sum(
+        1
+        for action in actions
+        if action.status == "success"
+        and action.action_type != "opt_out"
+    )
+
+    # Fetch live NDR aggregates without downloading every record.
+    live_records = []
+    tms_error = None
+    live_open_total = None
+    live_closed_total = None
+
+    try:
+        async def fetch_live_ndr_summaries():
+            summaries = {}
+
+            for ndr_status in ("open", "closed"):
+                result = await app.state.tms.list_ndrs(
+                    status=ndr_status,
+                    page=1,
+                    per_page=50,
+                )
+
+                if not isinstance(result.get("data", []), list):
+                    raise ValueError("Unexpected TMS NDR response format.")
+
+                summaries[ndr_status] = result
+
+            return summaries
+
+        summaries = await asyncio.wait_for(
+            fetch_live_ndr_summaries(),
+            timeout=10.0,
+        )
+
+        live_open_total = int(summaries["open"].get("total", 0))
+        live_closed_total = int(summaries["closed"].get("total", 0))
+
+        live_records = (
+            summaries["open"].get("data", [])
+            + summaries["closed"].get("data", [])
+        )
+
+    except Exception as exc:
+        tms_error = type(exc).__name__
+        live_records = []
+        live_open_total = None
+        live_closed_total = None
+
+    live_awbs = {
+        str(record["awb"])
+        for record in live_records
+        if record.get("awb")
+    }
+
+    open_ndrs = sum(
+        1 for record in live_records
+        if str(record.get("status", "")).lower() == "open"
+    )
+
+    closed_ndrs = sum(
+        1 for record in live_records
+        if str(record.get("status", "")).lower() == "closed"
+    )
+
+    return {
+        "local": {
+            "total_shipments": len(shipments),
+            "customers_contacted": len(contacted_shipment_ids),
+            "total_conversations": len(conversations),
+            "conversation_statuses": conversation_status_counts,
+            "total_actions": len(actions),
+            "successful_interventions": successful_interventions,
+            "action_statuses": action_status_counts,
+            "action_types": action_type_counts,
+            "human_handovers": conversation_status_counts.get(
+                "human_handover", 0
+            ),
+            "confirmed_rescues": None,
+            "average_resolution_time": None,
+            "resolution_metrics_note": (
+                "Not available: delivery confirmation and "
+                "resolution timestamps are not tracked locally."
+            ),
+        },
+        "live_tms": {
+            "available": tms_error is None,
+            "total_ndr_records": (
+                live_open_total + live_closed_total
+                if live_open_total is not None and live_closed_total is not None
+                else None
+            ),
+            "sampled_records": len(live_records),
+            "sampled_unique_awbs": len(live_awbs),
+            "open_ndrs": live_open_total,
+            "closed_ndrs": live_closed_total,
+            "error_type": tms_error,
+        },
+    }
+
 # ==================================================
 # SHIPMENT LOOKUP
 # ==================================================
@@ -441,6 +608,139 @@ async def get_shipment_details(
             status_code=502,
             detail="Unable to retrieve shipment details from the TMS.",
         )
+
+
+# ==================================================
+# SHIPMENT-LEVEL TIMELINE
+# ==================================================
+
+@app.get("/api/shipments/{awb}/timeline")
+async def get_shipment_timeline(
+    awb: str,
+    db: Session = Depends(get_db),
+):
+    """Return the complete local event history for one shipment."""
+
+    shipment = db.execute(
+        select(Shipment).where(Shipment.awb == awb)
+    ).scalar_one_or_none()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found.",
+        )
+
+    events = []
+
+    def add_event(event_id, event_type, title, description, status, created_at):
+        events.append({
+            "_sort_time": created_at,
+            "id": event_id,
+            "event_type": event_type,
+            "title": title,
+            "description": description,
+            "status": status,
+            "created_at": created_at.isoformat() if created_at else None,
+        })
+
+    add_event(
+        f"shipment-{shipment.id}",
+        "shipment",
+        "Shipment registered",
+        f"Shipment {shipment.awb} was added to RescueFlow.",
+        shipment.status,
+        shipment.created_at,
+    )
+
+    conversations = db.execute(
+        select(Conversation).where(
+            Conversation.shipment_id == shipment.id
+        )
+    ).scalars().all()
+
+    conversation_ids = [item.id for item in conversations]
+
+    for conversation in conversations:
+        add_event(
+            f"conversation-{conversation.id}",
+            "conversation",
+            "Conversation created",
+            "Customer support conversation started.",
+            conversation.status,
+            conversation.created_at,
+        )
+
+    messages = []
+    if conversation_ids:
+        messages = db.execute(
+            select(Message).where(
+                Message.conversation_id.in_(conversation_ids)
+            )
+        ).scalars().all()
+
+    for message in messages:
+        role = (message.role or "").lower()
+
+        if role == "customer":
+            title = "Customer message"
+            description = "A message was received from the customer."
+        elif role == "agent":
+            title = "Human agent reply"
+            description = "Operations Team sent a reply."
+        else:
+            title = "AI response"
+            description = "RescueFlow AI sent a response."
+
+        add_event(
+            f"message-{message.id}",
+            "message",
+            title,
+            description,
+            "completed",
+            message.created_at,
+        )
+
+    actions = db.execute(
+        select(Action).where(
+            Action.shipment_id == shipment.id
+        )
+    ).scalars().all()
+
+    action_titles = {
+        "reattempt": "Delivery reattempt requested",
+        "address_update": "Address update requested",
+        "prepaid": "Payment mode changed",
+        "opt_out": "Customer opted out",
+        "rto": "Return to origin requested",
+    }
+
+    for action in actions:
+        add_event(
+            f"action-{action.id}",
+            "action",
+            action_titles.get(
+                action.action_type,
+                action.action_type.replace("_", " ").title(),
+            ),
+            f"TMS action: {action.action_type.replace('_', ' ')}.",
+            action.status,
+            action.created_at,
+        )
+
+    events.sort(
+        key=lambda event: event["_sort_time"],
+    )
+
+    for event in events:
+        event.pop("_sort_time", None)
+
+    return {
+        "awb": shipment.awb,
+        "shipment_status": shipment.status,
+        "total": len(events),
+        "events": events,
+    }
 
 
 # ==================================================
@@ -928,6 +1228,343 @@ async def create_eval_conversation(
             status_code=502,
             detail="Unable to start evaluator conversation.",
         )
+
+# ==================================================
+# CONVERSATION OPERATIONS
+# ==================================================
+
+@app.get("/api/conversations")
+async def list_conversations(
+    status: str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    per_page: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    """List conversations for the operations console."""
+
+    statement = (
+        select(Conversation, Shipment)
+        .join(Shipment, Conversation.shipment_id == Shipment.id)
+    )
+
+    if status:
+        statement = statement.where(Conversation.status == status)
+
+    total = db.execute(
+        select(Conversation.id).where(
+            Conversation.status == status
+        ) if status else select(Conversation.id)
+    ).scalars().all()
+
+    rows = db.execute(
+        statement
+        .order_by(Conversation.updated_at.desc())
+        .offset((page - 1) * per_page)
+        .limit(per_page)
+    ).all()
+
+    items = []
+    for conversation, shipment in rows:
+        state = conversation.state_data or {}
+        latest = conversation.messages[-1] if conversation.messages else None
+
+        items.append({
+            "conversation_id": conversation.id,
+            "shipment_id": shipment.id,
+            "awb": shipment.awb,
+            "customer_name": state.get("customer_name", "Customer"),
+            "status": conversation.status,
+            "current_state": conversation.current_state,
+            "language": conversation.language,
+            "handover_reason": conversation.handover_reason,
+            "assigned_to": state.get("assigned_to"),
+            "latest_message": (
+                latest.content if latest else None
+            ),
+            "latest_message_at": (
+                latest.created_at.isoformat() if latest else None
+            ),
+            "created_at": conversation.created_at.isoformat(),
+            "updated_at": conversation.updated_at.isoformat(),
+        })
+
+    return {
+        "items": items,
+        "total": len(total),
+        "page": page,
+        "per_page": per_page,
+    }
+
+
+@app.post("/api/conversations/{conversation_id}/takeover")
+async def takeover_conversation(
+    conversation_id: int,
+    request: TakeoverRequest,
+    db: Session = Depends(get_db),
+):
+    """Assign a conversation to a human agent."""
+
+    conversation = db.get(Conversation, conversation_id)
+
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+
+    if conversation.status not in ("active", "human_handover"):
+        raise HTTPException(
+            status_code=409,
+            detail="This conversation cannot be taken over.",
+        )
+
+    state = dict(conversation.state_data or {})
+    state["assigned_to"] = request.agent_name.strip()
+    state["requires_human"] = True
+    state["current_state"] = "human_handover"
+
+    conversation.state_data = state
+    conversation.status = "human_handover"
+    conversation.current_state = "human_handover"
+
+    if not conversation.handover_reason:
+        conversation.handover_reason = "Assigned to human support."
+
+    db.commit()
+
+    return {
+        "conversation_id": conversation.id,
+        "status": conversation.status,
+        "assigned_to": state["assigned_to"],
+        "message": "Conversation assigned to human support.",
+    }
+
+
+@app.post("/api/conversations/{conversation_id}/human-messages")
+async def send_human_message(
+    conversation_id: int,
+    request: AgentMessageRequest,
+    db: Session = Depends(get_db),
+):
+    """Save a human agent reply without invoking the AI workflow."""
+
+    conversation = db.get(Conversation, conversation_id)
+
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+
+    if conversation.status != "human_handover":
+        raise HTTPException(
+            status_code=409,
+            detail="Conversation must be under human review.",
+        )
+
+    state = dict(conversation.state_data or {})
+    assigned_to = state.get("assigned_to")
+
+    if assigned_to and assigned_to != request.agent_name.strip():
+        raise HTTPException(
+            status_code=403,
+            detail="This conversation is assigned to another agent.",
+        )
+
+    message = Message(
+        conversation_id=conversation.id,
+        role="agent",
+        content=request.text.strip(),
+        language=conversation.language,
+    )
+
+    db.add(message)
+    db.flush()
+
+    history = list(state.get("messages", []))
+    history.append({
+        "role": "agent",
+        "content": request.text.strip(),
+    })
+    state["messages"] = history
+    state["assigned_to"] = request.agent_name.strip()
+
+    conversation.state_data = state
+    conversation.updated_at = datetime.now(INDIA_TZ)
+
+    db.commit()
+    db.refresh(message)
+
+    return {
+        "conversation_id": conversation.id,
+        "message": {
+            "id": message.id,
+            "role": message.role,
+            "content": message.content,
+            "created_at": message.created_at.isoformat(),
+        },
+    }
+
+
+@app.post("/api/conversations/{conversation_id}/resume")
+async def resume_ai_conversation(
+    conversation_id: int,
+    db: Session = Depends(get_db),
+):
+    """Return a human-reviewed conversation to AI handling."""
+
+    conversation = db.get(Conversation, conversation_id)
+
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+
+    if conversation.status != "human_handover":
+        raise HTTPException(
+            status_code=409,
+            detail="Only human-review conversations can be resumed.",
+        )
+
+    state = dict(conversation.state_data or {})
+    state["requires_human"] = False
+    state["current_state"] = "active"
+    state.pop("assigned_to", None)
+
+    conversation.state_data = state
+    conversation.status = "active"
+    conversation.current_state = "active"
+    conversation.handover_reason = None
+    conversation.updated_at = datetime.now(INDIA_TZ)
+
+    db.commit()
+
+    return {
+        "conversation_id": conversation.id,
+        "status": conversation.status,
+        "message": "AI handling resumed.",
+    }
+
+
+
+# ==================================================
+# CONVERSATION SHIPMENT TIMELINE
+# ==================================================
+
+@app.get("/api/conversations/{conversation_id}/timeline")
+async def get_conversation_timeline(
+    conversation_id: int,
+    db: Session = Depends(get_db),
+):
+    """Return shipment, conversation, message and TMS action events."""
+
+    conversation = db.execute(
+        select(Conversation).where(
+            Conversation.id == conversation_id
+        )
+    ).scalar_one_or_none()
+
+    if conversation is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found.",
+        )
+
+    events = []
+
+    def add_event(event_id, event_type, title, description, status, created_at):
+        events.append({
+            "_sort_time": created_at,
+            "id": event_id,
+            "event_type": event_type,
+            "title": title,
+            "description": description,
+            "status": status,
+            "created_at": created_at.isoformat() if created_at else None,
+        })
+
+    shipment = conversation.shipment
+
+    if shipment is not None:
+        add_event(
+            f"shipment-{shipment.id}",
+            "shipment",
+            "Shipment registered",
+            f"Shipment {shipment.awb} was added to RescueFlow.",
+            shipment.status,
+            shipment.created_at,
+        )
+
+    add_event(
+        f"conversation-{conversation.id}",
+        "conversation",
+        "Conversation created",
+        "Customer support conversation started.",
+        conversation.status,
+        conversation.created_at,
+    )
+
+    messages = db.execute(
+        select(Message).where(
+            Message.conversation_id == conversation_id
+        )
+    ).scalars().all()
+
+    for message in messages:
+        role = (message.role or "").lower()
+        if role == "customer":
+            title = "Customer message"
+            description = "A message was received from the customer."
+        elif role == "agent":
+            title = "Human agent reply"
+            description = "Operations Team sent a reply."
+        else:
+            title = "AI response"
+            description = "RescueFlow AI sent a response."
+
+        add_event(
+            f"message-{message.id}",
+            "message",
+            title,
+            description,
+            "completed",
+            message.created_at,
+        )
+
+    actions = db.execute(
+        select(Action).where(
+            Action.conversation_id == conversation_id
+        )
+    ).scalars().all()
+
+    action_titles = {
+        "reattempt": "Delivery reattempt requested",
+        "address_update": "Address update requested",
+        "prepaid": "Payment mode changed",
+        "opt_out": "Customer opted out",
+        "rto": "Return to origin requested",
+    }
+
+    for action in actions:
+        add_event(
+            f"action-{action.id}",
+            "action",
+            action_titles.get(
+                action.action_type,
+                action.action_type.replace("_", " ").title(),
+            ),
+            f"TMS action: {action.action_type.replace('_', ' ')}.",
+            action.status,
+            action.created_at,
+        )
+
+    events.sort(
+        key=lambda event: event["_sort_time"],
+        reverse=False,
+    )
+
+    for event in events:
+        event.pop("_sort_time", None)
+
+    return {
+        "conversation_id": conversation.id,
+        "awb": shipment.awb if shipment else None,
+        "total": len(events),
+        "events": events,
+    }
+
 
 # ==================================================
 # GET CONVERSATION

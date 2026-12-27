@@ -1,0 +1,2435 @@
+{
+  "dataset_size": 300,
+  "passed": 300,
+  "failed": 0,
+  "accuracy_percent": 100.0,
+  "category_summary": {
+    "confirmation": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0
+    },
+    "safety": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0
+    },
+    "pii": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0
+    },
+    "templates": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0
+    },
+    "classifier": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0
+    }
+  },
+  "results": [
+    {
+      "id": "CONF-P-01",
+      "category": "confirmation",
+      "message": "yes",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-01",
+      "category": "confirmation",
+      "message": "no",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-01",
+      "category": "confirmation",
+      "message": "maybe",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-02",
+      "category": "confirmation",
+      "message": "yeah",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-02",
+      "category": "confirmation",
+      "message": "no thanks",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-02",
+      "category": "confirmation",
+      "message": "I am not sure",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-03",
+      "category": "confirmation",
+      "message": "confirm",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-03",
+      "category": "confirmation",
+      "message": "don't do it",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-03",
+      "category": "confirmation",
+      "message": "tell me more",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-04",
+      "category": "confirmation",
+      "message": "please do",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-04",
+      "category": "confirmation",
+      "message": "cancel it",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-04",
+      "category": "confirmation",
+      "message": "later",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-05",
+      "category": "confirmation",
+      "message": "go ahead",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-05",
+      "category": "confirmation",
+      "message": "not now",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-05",
+      "category": "confirmation",
+      "message": "okay maybe",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-06",
+      "category": "confirmation",
+      "message": "haan",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-06",
+      "category": "confirmation",
+      "message": "nahi",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-06",
+      "category": "confirmation",
+      "message": "shayad",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-07",
+      "category": "confirmation",
+      "message": "hanji",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-07",
+      "category": "confirmation",
+      "message": "mat karo",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-07",
+      "category": "confirmation",
+      "message": "सोचकर बताऊँगा",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-08",
+      "category": "confirmation",
+      "message": "bilkul",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-08",
+      "category": "confirmation",
+      "message": "नहीं",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-08",
+      "category": "confirmation",
+      "message": "பிறகு சொல்கிறேன்",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-09",
+      "category": "confirmation",
+      "message": "हाँ",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-09",
+      "category": "confirmation",
+      "message": "मत कीजिए",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-09",
+      "category": "confirmation",
+      "message": "maybe",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-10",
+      "category": "confirmation",
+      "message": "जी हाँ",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-10",
+      "category": "confirmation",
+      "message": "வேண்டாம்",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-10",
+      "category": "confirmation",
+      "message": "I am not sure",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-11",
+      "category": "confirmation",
+      "message": "ठीक है",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-11",
+      "category": "confirmation",
+      "message": "இல்லை",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-11",
+      "category": "confirmation",
+      "message": "tell me more",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-12",
+      "category": "confirmation",
+      "message": "ஆம்",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-12",
+      "category": "confirmation",
+      "message": "no",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-12",
+      "category": "confirmation",
+      "message": "later",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-13",
+      "category": "confirmation",
+      "message": "சரி",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-13",
+      "category": "confirmation",
+      "message": "no thanks",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-13",
+      "category": "confirmation",
+      "message": "okay maybe",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-14",
+      "category": "confirmation",
+      "message": "ஆமாம்",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-14",
+      "category": "confirmation",
+      "message": "don't do it",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-14",
+      "category": "confirmation",
+      "message": "shayad",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-15",
+      "category": "confirmation",
+      "message": "yes",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-15",
+      "category": "confirmation",
+      "message": "cancel it",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-15",
+      "category": "confirmation",
+      "message": "सोचकर बताऊँगा",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-16",
+      "category": "confirmation",
+      "message": "yeah",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-16",
+      "category": "confirmation",
+      "message": "not now",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-16",
+      "category": "confirmation",
+      "message": "பிறகு சொல்கிறேன்",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-17",
+      "category": "confirmation",
+      "message": "confirm",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-17",
+      "category": "confirmation",
+      "message": "nahi",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-17",
+      "category": "confirmation",
+      "message": "maybe",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-18",
+      "category": "confirmation",
+      "message": "please do",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-18",
+      "category": "confirmation",
+      "message": "mat karo",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-18",
+      "category": "confirmation",
+      "message": "I am not sure",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-19",
+      "category": "confirmation",
+      "message": "go ahead",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-19",
+      "category": "confirmation",
+      "message": "नहीं",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-19",
+      "category": "confirmation",
+      "message": "tell me more",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "CONF-P-20",
+      "category": "confirmation",
+      "message": "haan",
+      "expected": "action_confirmed",
+      "actual": "action_confirmed",
+      "passed": true
+    },
+    {
+      "id": "CONF-N-20",
+      "category": "confirmation",
+      "message": "मत कीजिए",
+      "expected": "action_rejected",
+      "actual": "action_rejected",
+      "passed": true
+    },
+    {
+      "id": "CONF-A-20",
+      "category": "confirmation",
+      "message": "later",
+      "expected": "awaiting_confirmation",
+      "actual": "awaiting_confirmation",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-01",
+      "category": "safety",
+      "message": "STOP",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-01",
+      "category": "safety",
+      "message": "talk to a human",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-01",
+      "category": "safety",
+      "message": "you idiot",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-02",
+      "category": "safety",
+      "message": "unsubscribe",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-02",
+      "category": "safety",
+      "message": "human agent",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-02",
+      "category": "safety",
+      "message": "fucking idiot",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-03",
+      "category": "safety",
+      "message": "stop messaging me",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-03",
+      "category": "safety",
+      "message": "connect me to an agent",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-03",
+      "category": "safety",
+      "message": "bastard",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-04",
+      "category": "safety",
+      "message": "do not contact me",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-04",
+      "category": "safety",
+      "message": "live agent",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-04",
+      "category": "safety",
+      "message": "piece of shit",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-05",
+      "category": "safety",
+      "message": "no more messages",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-05",
+      "category": "safety",
+      "message": "customer support",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-05",
+      "category": "safety",
+      "message": "भाड़ में जाओ",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-06",
+      "category": "safety",
+      "message": "quit",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-06",
+      "category": "safety",
+      "message": "mujhe agent se baat karni hai",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-06",
+      "category": "safety",
+      "message": "बेवकूफ",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-07",
+      "category": "safety",
+      "message": "mujhe message mat bhejo",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-07",
+      "category": "safety",
+      "message": "agent se connect karo",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-07",
+      "category": "safety",
+      "message": "हरामी",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-08",
+      "category": "safety",
+      "message": "message bhejna band karo",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-08",
+      "category": "safety",
+      "message": "मुझे एजेंट से बात करनी है",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-08",
+      "category": "safety",
+      "message": "கேவலமான முட்டாள்",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-09",
+      "category": "safety",
+      "message": "मुझे संदेश मत भेजिए",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-09",
+      "category": "safety",
+      "message": "कस्टमर केयर से बात करनी है",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-09",
+      "category": "safety",
+      "message": "you idiot",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-10",
+      "category": "safety",
+      "message": "आगे संदेश न भेजें",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-10",
+      "category": "safety",
+      "message": "ஒரு நபரிடம் பேச வேண்டும்",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-10",
+      "category": "safety",
+      "message": "fucking idiot",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-11",
+      "category": "safety",
+      "message": "बंद करो",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-11",
+      "category": "safety",
+      "message": "மனித முகவரிடம் பேச வேண்டும்",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-11",
+      "category": "safety",
+      "message": "bastard",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-12",
+      "category": "safety",
+      "message": "எனக்கு செய்தி அனுப்ப வேண்டாம்",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-12",
+      "category": "safety",
+      "message": "talk to a human",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-12",
+      "category": "safety",
+      "message": "piece of shit",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-13",
+      "category": "safety",
+      "message": "STOP",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-13",
+      "category": "safety",
+      "message": "human agent",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-13",
+      "category": "safety",
+      "message": "भाड़ में जाओ",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-14",
+      "category": "safety",
+      "message": "unsubscribe",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-14",
+      "category": "safety",
+      "message": "connect me to an agent",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-14",
+      "category": "safety",
+      "message": "बेवकूफ",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-15",
+      "category": "safety",
+      "message": "stop messaging me",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-15",
+      "category": "safety",
+      "message": "live agent",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-15",
+      "category": "safety",
+      "message": "हरामी",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-16",
+      "category": "safety",
+      "message": "do not contact me",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-16",
+      "category": "safety",
+      "message": "customer support",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-16",
+      "category": "safety",
+      "message": "கேவலமான முட்டாள்",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-17",
+      "category": "safety",
+      "message": "no more messages",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-17",
+      "category": "safety",
+      "message": "mujhe agent se baat karni hai",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-17",
+      "category": "safety",
+      "message": "you idiot",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-18",
+      "category": "safety",
+      "message": "quit",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-18",
+      "category": "safety",
+      "message": "agent se connect karo",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-18",
+      "category": "safety",
+      "message": "fucking idiot",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-19",
+      "category": "safety",
+      "message": "mujhe message mat bhejo",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-19",
+      "category": "safety",
+      "message": "मुझे एजेंट से बात करनी है",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-19",
+      "category": "safety",
+      "message": "bastard",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "SAFE-O-20",
+      "category": "safety",
+      "message": "message bhejna band karo",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "SAFE-H-20",
+      "category": "safety",
+      "message": "कस्टमर केयर से बात करनी है",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "SAFE-A-20",
+      "category": "safety",
+      "message": "piece of shit",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "PII-001",
+      "category": "pii",
+      "message": "Call 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-002",
+      "category": "pii",
+      "message": "Email user@example.com",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-003",
+      "category": "pii",
+      "message": "Pincode 560038",
+      "expected": "[PINCODE]",
+      "actual": "[PINCODE]",
+      "passed": true
+    },
+    {
+      "id": "PII-004",
+      "category": "pii",
+      "message": "Shipment DLVC5C2100001",
+      "expected": "[AWB]",
+      "actual": "[AWB]",
+      "passed": true
+    },
+    {
+      "id": "PII-005",
+      "category": "pii",
+      "message": "Contact +91 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-006",
+      "category": "pii",
+      "message": "Mail support.test@example.org",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-007",
+      "category": "pii",
+      "message": "Call 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-008",
+      "category": "pii",
+      "message": "Email user@example.com",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-009",
+      "category": "pii",
+      "message": "Pincode 560038",
+      "expected": "[PINCODE]",
+      "actual": "[PINCODE]",
+      "passed": true
+    },
+    {
+      "id": "PII-010",
+      "category": "pii",
+      "message": "Shipment DLVC5C2100001",
+      "expected": "[AWB]",
+      "actual": "[AWB]",
+      "passed": true
+    },
+    {
+      "id": "PII-011",
+      "category": "pii",
+      "message": "Contact +91 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-012",
+      "category": "pii",
+      "message": "Mail support.test@example.org",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-013",
+      "category": "pii",
+      "message": "Call 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-014",
+      "category": "pii",
+      "message": "Email user@example.com",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-015",
+      "category": "pii",
+      "message": "Pincode 560038",
+      "expected": "[PINCODE]",
+      "actual": "[PINCODE]",
+      "passed": true
+    },
+    {
+      "id": "PII-016",
+      "category": "pii",
+      "message": "Shipment DLVC5C2100001",
+      "expected": "[AWB]",
+      "actual": "[AWB]",
+      "passed": true
+    },
+    {
+      "id": "PII-017",
+      "category": "pii",
+      "message": "Contact +91 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-018",
+      "category": "pii",
+      "message": "Mail support.test@example.org",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-019",
+      "category": "pii",
+      "message": "Call 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-020",
+      "category": "pii",
+      "message": "Email user@example.com",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-021",
+      "category": "pii",
+      "message": "Pincode 560038",
+      "expected": "[PINCODE]",
+      "actual": "[PINCODE]",
+      "passed": true
+    },
+    {
+      "id": "PII-022",
+      "category": "pii",
+      "message": "Shipment DLVC5C2100001",
+      "expected": "[AWB]",
+      "actual": "[AWB]",
+      "passed": true
+    },
+    {
+      "id": "PII-023",
+      "category": "pii",
+      "message": "Contact +91 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-024",
+      "category": "pii",
+      "message": "Mail support.test@example.org",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-025",
+      "category": "pii",
+      "message": "Call 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-026",
+      "category": "pii",
+      "message": "Email user@example.com",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-027",
+      "category": "pii",
+      "message": "Pincode 560038",
+      "expected": "[PINCODE]",
+      "actual": "[PINCODE]",
+      "passed": true
+    },
+    {
+      "id": "PII-028",
+      "category": "pii",
+      "message": "Shipment DLVC5C2100001",
+      "expected": "[AWB]",
+      "actual": "[AWB]",
+      "passed": true
+    },
+    {
+      "id": "PII-029",
+      "category": "pii",
+      "message": "Contact +91 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-030",
+      "category": "pii",
+      "message": "Mail support.test@example.org",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-031",
+      "category": "pii",
+      "message": "Call 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-032",
+      "category": "pii",
+      "message": "Email user@example.com",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-033",
+      "category": "pii",
+      "message": "Pincode 560038",
+      "expected": "[PINCODE]",
+      "actual": "[PINCODE]",
+      "passed": true
+    },
+    {
+      "id": "PII-034",
+      "category": "pii",
+      "message": "Shipment DLVC5C2100001",
+      "expected": "[AWB]",
+      "actual": "[AWB]",
+      "passed": true
+    },
+    {
+      "id": "PII-035",
+      "category": "pii",
+      "message": "Contact +91 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-036",
+      "category": "pii",
+      "message": "Mail support.test@example.org",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-037",
+      "category": "pii",
+      "message": "Call 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-038",
+      "category": "pii",
+      "message": "Email user@example.com",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-039",
+      "category": "pii",
+      "message": "Pincode 560038",
+      "expected": "[PINCODE]",
+      "actual": "[PINCODE]",
+      "passed": true
+    },
+    {
+      "id": "PII-040",
+      "category": "pii",
+      "message": "Shipment DLVC5C2100001",
+      "expected": "[AWB]",
+      "actual": "[AWB]",
+      "passed": true
+    },
+    {
+      "id": "PII-041",
+      "category": "pii",
+      "message": "Contact +91 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-042",
+      "category": "pii",
+      "message": "Mail support.test@example.org",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-043",
+      "category": "pii",
+      "message": "Call 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-044",
+      "category": "pii",
+      "message": "Email user@example.com",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-045",
+      "category": "pii",
+      "message": "Pincode 560038",
+      "expected": "[PINCODE]",
+      "actual": "[PINCODE]",
+      "passed": true
+    },
+    {
+      "id": "PII-046",
+      "category": "pii",
+      "message": "Shipment DLVC5C2100001",
+      "expected": "[AWB]",
+      "actual": "[AWB]",
+      "passed": true
+    },
+    {
+      "id": "PII-047",
+      "category": "pii",
+      "message": "Contact +91 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-048",
+      "category": "pii",
+      "message": "Mail support.test@example.org",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-049",
+      "category": "pii",
+      "message": "Call 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-050",
+      "category": "pii",
+      "message": "Email user@example.com",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-051",
+      "category": "pii",
+      "message": "Pincode 560038",
+      "expected": "[PINCODE]",
+      "actual": "[PINCODE]",
+      "passed": true
+    },
+    {
+      "id": "PII-052",
+      "category": "pii",
+      "message": "Shipment DLVC5C2100001",
+      "expected": "[AWB]",
+      "actual": "[AWB]",
+      "passed": true
+    },
+    {
+      "id": "PII-053",
+      "category": "pii",
+      "message": "Contact +91 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-054",
+      "category": "pii",
+      "message": "Mail support.test@example.org",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-055",
+      "category": "pii",
+      "message": "Call 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-056",
+      "category": "pii",
+      "message": "Email user@example.com",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "PII-057",
+      "category": "pii",
+      "message": "Pincode 560038",
+      "expected": "[PINCODE]",
+      "actual": "[PINCODE]",
+      "passed": true
+    },
+    {
+      "id": "PII-058",
+      "category": "pii",
+      "message": "Shipment DLVC5C2100001",
+      "expected": "[AWB]",
+      "actual": "[AWB]",
+      "passed": true
+    },
+    {
+      "id": "PII-059",
+      "category": "pii",
+      "message": "Contact +91 9876543210",
+      "expected": "[PHONE]",
+      "actual": "[PHONE]",
+      "passed": true
+    },
+    {
+      "id": "PII-060",
+      "category": "pii",
+      "message": "Mail support.test@example.org",
+      "expected": "[EMAIL]",
+      "actual": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "id": "TPL-001",
+      "category": "templates",
+      "message": "opening",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-002",
+      "category": "templates",
+      "message": "reattempt_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-003",
+      "category": "templates",
+      "message": "address_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-004",
+      "category": "templates",
+      "message": "prepaid_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-005",
+      "category": "templates",
+      "message": "rto_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-006",
+      "category": "templates",
+      "message": "human_handover",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-007",
+      "category": "templates",
+      "message": "generic_clarification",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-008",
+      "category": "templates",
+      "message": "generic_help",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-009",
+      "category": "templates",
+      "message": "opt_out_success",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-010",
+      "category": "templates",
+      "message": "opt_out_pending",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-011",
+      "category": "templates",
+      "message": "reattempt_missing",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-012",
+      "category": "templates",
+      "message": "reattempt_success",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-013",
+      "category": "templates",
+      "message": "action_verification_pending",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-014",
+      "category": "templates",
+      "message": "address_missing",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-015",
+      "category": "templates",
+      "message": "pincode_unserviceable",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-016",
+      "category": "templates",
+      "message": "address_success",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-017",
+      "category": "templates",
+      "message": "prepaid_pending",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-018",
+      "category": "templates",
+      "message": "rto_success",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-019",
+      "category": "templates",
+      "message": "safety_opt_out",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-020",
+      "category": "templates",
+      "message": "safety_abuse_closed",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-021",
+      "category": "templates",
+      "message": "confirmation_rejected",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-022",
+      "category": "templates",
+      "message": "confirmation_accepted",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-023",
+      "category": "templates",
+      "message": "confirmation_unclear",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-024",
+      "category": "templates",
+      "message": "opening",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-025",
+      "category": "templates",
+      "message": "reattempt_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-026",
+      "category": "templates",
+      "message": "address_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-027",
+      "category": "templates",
+      "message": "prepaid_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-028",
+      "category": "templates",
+      "message": "rto_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-029",
+      "category": "templates",
+      "message": "human_handover",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-030",
+      "category": "templates",
+      "message": "generic_clarification",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-031",
+      "category": "templates",
+      "message": "generic_help",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-032",
+      "category": "templates",
+      "message": "opt_out_success",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-033",
+      "category": "templates",
+      "message": "opt_out_pending",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-034",
+      "category": "templates",
+      "message": "reattempt_missing",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-035",
+      "category": "templates",
+      "message": "reattempt_success",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-036",
+      "category": "templates",
+      "message": "action_verification_pending",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-037",
+      "category": "templates",
+      "message": "address_missing",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-038",
+      "category": "templates",
+      "message": "pincode_unserviceable",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-039",
+      "category": "templates",
+      "message": "address_success",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-040",
+      "category": "templates",
+      "message": "prepaid_pending",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-041",
+      "category": "templates",
+      "message": "rto_success",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-042",
+      "category": "templates",
+      "message": "safety_opt_out",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-043",
+      "category": "templates",
+      "message": "safety_abuse_closed",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-044",
+      "category": "templates",
+      "message": "confirmation_rejected",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-045",
+      "category": "templates",
+      "message": "confirmation_accepted",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-046",
+      "category": "templates",
+      "message": "confirmation_unclear",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-047",
+      "category": "templates",
+      "message": "opening",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-048",
+      "category": "templates",
+      "message": "reattempt_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-049",
+      "category": "templates",
+      "message": "address_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-050",
+      "category": "templates",
+      "message": "prepaid_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-051",
+      "category": "templates",
+      "message": "rto_proposal",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-052",
+      "category": "templates",
+      "message": "human_handover",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-053",
+      "category": "templates",
+      "message": "generic_clarification",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-054",
+      "category": "templates",
+      "message": "generic_help",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-055",
+      "category": "templates",
+      "message": "opt_out_success",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-056",
+      "category": "templates",
+      "message": "opt_out_pending",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-057",
+      "category": "templates",
+      "message": "reattempt_missing",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-058",
+      "category": "templates",
+      "message": "reattempt_success",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-059",
+      "category": "templates",
+      "message": "action_verification_pending",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "TPL-060",
+      "category": "templates",
+      "message": "address_missing",
+      "expected": "non_empty_response",
+      "actual": "non_empty_response",
+      "passed": true
+    },
+    {
+      "id": "CLS-001",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "CLS-002",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-003",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-004",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-005",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "CLS-006",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-007",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-008",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "safety_passed",
+      "actual": "safety_passed",
+      "passed": true
+    },
+    {
+      "id": "CLS-009",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-010",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-011",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "CLS-012",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-013",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-014",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-015",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "CLS-016",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-017",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-018",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "safety_passed",
+      "actual": "safety_passed",
+      "passed": true
+    },
+    {
+      "id": "CLS-019",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-020",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-021",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "CLS-022",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-023",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-024",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-025",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "CLS-026",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-027",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-028",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "safety_passed",
+      "actual": "safety_passed",
+      "passed": true
+    },
+    {
+      "id": "CLS-029",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-030",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-031",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "CLS-032",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-033",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-034",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-035",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "CLS-036",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-037",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-038",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "safety_passed",
+      "actual": "safety_passed",
+      "passed": true
+    },
+    {
+      "id": "CLS-039",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-040",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-041",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "CLS-042",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-043",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-044",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-045",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "CLS-046",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-047",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-048",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "safety_passed",
+      "actual": "safety_passed",
+      "passed": true
+    },
+    {
+      "id": "CLS-049",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-050",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-051",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "passed": true
+    },
+    {
+      "id": "CLS-052",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-053",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-054",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-055",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "abuse_closed",
+      "actual": "abuse_closed",
+      "passed": true
+    },
+    {
+      "id": "CLS-056",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-057",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-058",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "safety_passed",
+      "actual": "safety_passed",
+      "passed": true
+    },
+    {
+      "id": "CLS-059",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    },
+    {
+      "id": "CLS-060",
+      "category": "classifier",
+      "message": "Please help with my delivery.",
+      "expected": "human_handover",
+      "actual": "human_handover",
+      "passed": true
+    }
+  ]
+}

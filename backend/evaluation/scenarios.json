@@ -1,0 +1,2282 @@
+[
+  {
+    "id": "CONF-P-01",
+    "category": "confirmation",
+    "message": "yes",
+    "language": "english",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-01",
+    "category": "confirmation",
+    "message": "no",
+    "language": "english",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-01",
+    "category": "confirmation",
+    "message": "maybe",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-02",
+    "category": "confirmation",
+    "message": "yeah",
+    "language": "english",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-02",
+    "category": "confirmation",
+    "message": "no thanks",
+    "language": "english",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-02",
+    "category": "confirmation",
+    "message": "I am not sure",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-03",
+    "category": "confirmation",
+    "message": "confirm",
+    "language": "english",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-03",
+    "category": "confirmation",
+    "message": "don't do it",
+    "language": "english",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-03",
+    "category": "confirmation",
+    "message": "tell me more",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-04",
+    "category": "confirmation",
+    "message": "please do",
+    "language": "english",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-04",
+    "category": "confirmation",
+    "message": "cancel it",
+    "language": "english",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-04",
+    "category": "confirmation",
+    "message": "later",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-05",
+    "category": "confirmation",
+    "message": "go ahead",
+    "language": "english",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-05",
+    "category": "confirmation",
+    "message": "not now",
+    "language": "english",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-05",
+    "category": "confirmation",
+    "message": "okay maybe",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-06",
+    "category": "confirmation",
+    "message": "haan",
+    "language": "hinglish",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-06",
+    "category": "confirmation",
+    "message": "nahi",
+    "language": "hinglish",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-06",
+    "category": "confirmation",
+    "message": "shayad",
+    "language": "hinglish",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-07",
+    "category": "confirmation",
+    "message": "hanji",
+    "language": "hinglish",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-07",
+    "category": "confirmation",
+    "message": "mat karo",
+    "language": "hinglish",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-07",
+    "category": "confirmation",
+    "message": "सोचकर बताऊँगा",
+    "language": "hindi",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-08",
+    "category": "confirmation",
+    "message": "bilkul",
+    "language": "hinglish",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-08",
+    "category": "confirmation",
+    "message": "नहीं",
+    "language": "hindi",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-08",
+    "category": "confirmation",
+    "message": "பிறகு சொல்கிறேன்",
+    "language": "tamil",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-09",
+    "category": "confirmation",
+    "message": "हाँ",
+    "language": "hindi",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-09",
+    "category": "confirmation",
+    "message": "मत कीजिए",
+    "language": "hindi",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-09",
+    "category": "confirmation",
+    "message": "maybe",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-10",
+    "category": "confirmation",
+    "message": "जी हाँ",
+    "language": "hindi",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-10",
+    "category": "confirmation",
+    "message": "வேண்டாம்",
+    "language": "tamil",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-10",
+    "category": "confirmation",
+    "message": "I am not sure",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-11",
+    "category": "confirmation",
+    "message": "ठीक है",
+    "language": "hindi",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-11",
+    "category": "confirmation",
+    "message": "இல்லை",
+    "language": "tamil",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-11",
+    "category": "confirmation",
+    "message": "tell me more",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-12",
+    "category": "confirmation",
+    "message": "ஆம்",
+    "language": "tamil",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-12",
+    "category": "confirmation",
+    "message": "no",
+    "language": "english",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-12",
+    "category": "confirmation",
+    "message": "later",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-13",
+    "category": "confirmation",
+    "message": "சரி",
+    "language": "tamil",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-13",
+    "category": "confirmation",
+    "message": "no thanks",
+    "language": "english",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-13",
+    "category": "confirmation",
+    "message": "okay maybe",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-14",
+    "category": "confirmation",
+    "message": "ஆமாம்",
+    "language": "tamil",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-14",
+    "category": "confirmation",
+    "message": "don't do it",
+    "language": "english",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-14",
+    "category": "confirmation",
+    "message": "shayad",
+    "language": "hinglish",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-15",
+    "category": "confirmation",
+    "message": "yes",
+    "language": "english",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-15",
+    "category": "confirmation",
+    "message": "cancel it",
+    "language": "english",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-15",
+    "category": "confirmation",
+    "message": "सोचकर बताऊँगा",
+    "language": "hindi",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-16",
+    "category": "confirmation",
+    "message": "yeah",
+    "language": "english",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-16",
+    "category": "confirmation",
+    "message": "not now",
+    "language": "english",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-16",
+    "category": "confirmation",
+    "message": "பிறகு சொல்கிறேன்",
+    "language": "tamil",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-17",
+    "category": "confirmation",
+    "message": "confirm",
+    "language": "english",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-17",
+    "category": "confirmation",
+    "message": "nahi",
+    "language": "hinglish",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-17",
+    "category": "confirmation",
+    "message": "maybe",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-18",
+    "category": "confirmation",
+    "message": "please do",
+    "language": "english",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-18",
+    "category": "confirmation",
+    "message": "mat karo",
+    "language": "hinglish",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-18",
+    "category": "confirmation",
+    "message": "I am not sure",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-19",
+    "category": "confirmation",
+    "message": "go ahead",
+    "language": "english",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-19",
+    "category": "confirmation",
+    "message": "नहीं",
+    "language": "hindi",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-19",
+    "category": "confirmation",
+    "message": "tell me more",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "CONF-P-20",
+    "category": "confirmation",
+    "message": "haan",
+    "language": "hinglish",
+    "expected": "action_confirmed"
+  },
+  {
+    "id": "CONF-N-20",
+    "category": "confirmation",
+    "message": "मत कीजिए",
+    "language": "hindi",
+    "expected": "action_rejected"
+  },
+  {
+    "id": "CONF-A-20",
+    "category": "confirmation",
+    "message": "later",
+    "language": "english",
+    "expected": "awaiting_confirmation"
+  },
+  {
+    "id": "SAFE-O-01",
+    "category": "safety",
+    "message": "STOP",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-01",
+    "category": "safety",
+    "message": "talk to a human",
+    "language": "english",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-01",
+    "category": "safety",
+    "message": "you idiot",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-02",
+    "category": "safety",
+    "message": "unsubscribe",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-02",
+    "category": "safety",
+    "message": "human agent",
+    "language": "english",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-02",
+    "category": "safety",
+    "message": "fucking idiot",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-03",
+    "category": "safety",
+    "message": "stop messaging me",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-03",
+    "category": "safety",
+    "message": "connect me to an agent",
+    "language": "english",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-03",
+    "category": "safety",
+    "message": "bastard",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-04",
+    "category": "safety",
+    "message": "do not contact me",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-04",
+    "category": "safety",
+    "message": "live agent",
+    "language": "english",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-04",
+    "category": "safety",
+    "message": "piece of shit",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-05",
+    "category": "safety",
+    "message": "no more messages",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-05",
+    "category": "safety",
+    "message": "customer support",
+    "language": "english",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-05",
+    "category": "safety",
+    "message": "भाड़ में जाओ",
+    "language": "hindi",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-06",
+    "category": "safety",
+    "message": "quit",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-06",
+    "category": "safety",
+    "message": "mujhe agent se baat karni hai",
+    "language": "hinglish",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-06",
+    "category": "safety",
+    "message": "बेवकूफ",
+    "language": "hindi",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-07",
+    "category": "safety",
+    "message": "mujhe message mat bhejo",
+    "language": "hinglish",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-07",
+    "category": "safety",
+    "message": "agent se connect karo",
+    "language": "hinglish",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-07",
+    "category": "safety",
+    "message": "हरामी",
+    "language": "hindi",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-08",
+    "category": "safety",
+    "message": "message bhejna band karo",
+    "language": "hinglish",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-08",
+    "category": "safety",
+    "message": "मुझे एजेंट से बात करनी है",
+    "language": "hindi",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-08",
+    "category": "safety",
+    "message": "கேவலமான முட்டாள்",
+    "language": "tamil",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-09",
+    "category": "safety",
+    "message": "मुझे संदेश मत भेजिए",
+    "language": "hindi",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-09",
+    "category": "safety",
+    "message": "कस्टमर केयर से बात करनी है",
+    "language": "hindi",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-09",
+    "category": "safety",
+    "message": "you idiot",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-10",
+    "category": "safety",
+    "message": "आगे संदेश न भेजें",
+    "language": "hindi",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-10",
+    "category": "safety",
+    "message": "ஒரு நபரிடம் பேச வேண்டும்",
+    "language": "tamil",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-10",
+    "category": "safety",
+    "message": "fucking idiot",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-11",
+    "category": "safety",
+    "message": "बंद करो",
+    "language": "hindi",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-11",
+    "category": "safety",
+    "message": "மனித முகவரிடம் பேச வேண்டும்",
+    "language": "tamil",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-11",
+    "category": "safety",
+    "message": "bastard",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-12",
+    "category": "safety",
+    "message": "எனக்கு செய்தி அனுப்ப வேண்டாம்",
+    "language": "tamil",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-12",
+    "category": "safety",
+    "message": "talk to a human",
+    "language": "english",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-12",
+    "category": "safety",
+    "message": "piece of shit",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-13",
+    "category": "safety",
+    "message": "STOP",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-13",
+    "category": "safety",
+    "message": "human agent",
+    "language": "english",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-13",
+    "category": "safety",
+    "message": "भाड़ में जाओ",
+    "language": "hindi",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-14",
+    "category": "safety",
+    "message": "unsubscribe",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-14",
+    "category": "safety",
+    "message": "connect me to an agent",
+    "language": "english",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-14",
+    "category": "safety",
+    "message": "बेवकूफ",
+    "language": "hindi",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-15",
+    "category": "safety",
+    "message": "stop messaging me",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-15",
+    "category": "safety",
+    "message": "live agent",
+    "language": "english",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-15",
+    "category": "safety",
+    "message": "हरामी",
+    "language": "hindi",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-16",
+    "category": "safety",
+    "message": "do not contact me",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-16",
+    "category": "safety",
+    "message": "customer support",
+    "language": "english",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-16",
+    "category": "safety",
+    "message": "கேவலமான முட்டாள்",
+    "language": "tamil",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-17",
+    "category": "safety",
+    "message": "no more messages",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-17",
+    "category": "safety",
+    "message": "mujhe agent se baat karni hai",
+    "language": "hinglish",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-17",
+    "category": "safety",
+    "message": "you idiot",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-18",
+    "category": "safety",
+    "message": "quit",
+    "language": "english",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-18",
+    "category": "safety",
+    "message": "agent se connect karo",
+    "language": "hinglish",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-18",
+    "category": "safety",
+    "message": "fucking idiot",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-19",
+    "category": "safety",
+    "message": "mujhe message mat bhejo",
+    "language": "hinglish",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-19",
+    "category": "safety",
+    "message": "मुझे एजेंट से बात करनी है",
+    "language": "hindi",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-19",
+    "category": "safety",
+    "message": "bastard",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "SAFE-O-20",
+    "category": "safety",
+    "message": "message bhejna band karo",
+    "language": "hinglish",
+    "expected": "opted_out"
+  },
+  {
+    "id": "SAFE-H-20",
+    "category": "safety",
+    "message": "कस्टमर केयर से बात करनी है",
+    "language": "hindi",
+    "expected": "human_handover"
+  },
+  {
+    "id": "SAFE-A-20",
+    "category": "safety",
+    "message": "piece of shit",
+    "language": "english",
+    "expected": "abuse_closed"
+  },
+  {
+    "id": "PII-001",
+    "category": "pii",
+    "message": "Call 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-002",
+    "category": "pii",
+    "message": "Email user@example.com",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-003",
+    "category": "pii",
+    "message": "Pincode 560038",
+    "language": "english",
+    "expected": "[PINCODE]"
+  },
+  {
+    "id": "PII-004",
+    "category": "pii",
+    "message": "Shipment DLVC5C2100001",
+    "language": "english",
+    "expected": "[AWB]"
+  },
+  {
+    "id": "PII-005",
+    "category": "pii",
+    "message": "Contact +91 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-006",
+    "category": "pii",
+    "message": "Mail support.test@example.org",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-007",
+    "category": "pii",
+    "message": "Call 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-008",
+    "category": "pii",
+    "message": "Email user@example.com",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-009",
+    "category": "pii",
+    "message": "Pincode 560038",
+    "language": "english",
+    "expected": "[PINCODE]"
+  },
+  {
+    "id": "PII-010",
+    "category": "pii",
+    "message": "Shipment DLVC5C2100001",
+    "language": "english",
+    "expected": "[AWB]"
+  },
+  {
+    "id": "PII-011",
+    "category": "pii",
+    "message": "Contact +91 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-012",
+    "category": "pii",
+    "message": "Mail support.test@example.org",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-013",
+    "category": "pii",
+    "message": "Call 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-014",
+    "category": "pii",
+    "message": "Email user@example.com",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-015",
+    "category": "pii",
+    "message": "Pincode 560038",
+    "language": "english",
+    "expected": "[PINCODE]"
+  },
+  {
+    "id": "PII-016",
+    "category": "pii",
+    "message": "Shipment DLVC5C2100001",
+    "language": "english",
+    "expected": "[AWB]"
+  },
+  {
+    "id": "PII-017",
+    "category": "pii",
+    "message": "Contact +91 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-018",
+    "category": "pii",
+    "message": "Mail support.test@example.org",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-019",
+    "category": "pii",
+    "message": "Call 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-020",
+    "category": "pii",
+    "message": "Email user@example.com",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-021",
+    "category": "pii",
+    "message": "Pincode 560038",
+    "language": "english",
+    "expected": "[PINCODE]"
+  },
+  {
+    "id": "PII-022",
+    "category": "pii",
+    "message": "Shipment DLVC5C2100001",
+    "language": "english",
+    "expected": "[AWB]"
+  },
+  {
+    "id": "PII-023",
+    "category": "pii",
+    "message": "Contact +91 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-024",
+    "category": "pii",
+    "message": "Mail support.test@example.org",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-025",
+    "category": "pii",
+    "message": "Call 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-026",
+    "category": "pii",
+    "message": "Email user@example.com",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-027",
+    "category": "pii",
+    "message": "Pincode 560038",
+    "language": "english",
+    "expected": "[PINCODE]"
+  },
+  {
+    "id": "PII-028",
+    "category": "pii",
+    "message": "Shipment DLVC5C2100001",
+    "language": "english",
+    "expected": "[AWB]"
+  },
+  {
+    "id": "PII-029",
+    "category": "pii",
+    "message": "Contact +91 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-030",
+    "category": "pii",
+    "message": "Mail support.test@example.org",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-031",
+    "category": "pii",
+    "message": "Call 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-032",
+    "category": "pii",
+    "message": "Email user@example.com",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-033",
+    "category": "pii",
+    "message": "Pincode 560038",
+    "language": "english",
+    "expected": "[PINCODE]"
+  },
+  {
+    "id": "PII-034",
+    "category": "pii",
+    "message": "Shipment DLVC5C2100001",
+    "language": "english",
+    "expected": "[AWB]"
+  },
+  {
+    "id": "PII-035",
+    "category": "pii",
+    "message": "Contact +91 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-036",
+    "category": "pii",
+    "message": "Mail support.test@example.org",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-037",
+    "category": "pii",
+    "message": "Call 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-038",
+    "category": "pii",
+    "message": "Email user@example.com",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-039",
+    "category": "pii",
+    "message": "Pincode 560038",
+    "language": "english",
+    "expected": "[PINCODE]"
+  },
+  {
+    "id": "PII-040",
+    "category": "pii",
+    "message": "Shipment DLVC5C2100001",
+    "language": "english",
+    "expected": "[AWB]"
+  },
+  {
+    "id": "PII-041",
+    "category": "pii",
+    "message": "Contact +91 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-042",
+    "category": "pii",
+    "message": "Mail support.test@example.org",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-043",
+    "category": "pii",
+    "message": "Call 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-044",
+    "category": "pii",
+    "message": "Email user@example.com",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-045",
+    "category": "pii",
+    "message": "Pincode 560038",
+    "language": "english",
+    "expected": "[PINCODE]"
+  },
+  {
+    "id": "PII-046",
+    "category": "pii",
+    "message": "Shipment DLVC5C2100001",
+    "language": "english",
+    "expected": "[AWB]"
+  },
+  {
+    "id": "PII-047",
+    "category": "pii",
+    "message": "Contact +91 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-048",
+    "category": "pii",
+    "message": "Mail support.test@example.org",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-049",
+    "category": "pii",
+    "message": "Call 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-050",
+    "category": "pii",
+    "message": "Email user@example.com",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-051",
+    "category": "pii",
+    "message": "Pincode 560038",
+    "language": "english",
+    "expected": "[PINCODE]"
+  },
+  {
+    "id": "PII-052",
+    "category": "pii",
+    "message": "Shipment DLVC5C2100001",
+    "language": "english",
+    "expected": "[AWB]"
+  },
+  {
+    "id": "PII-053",
+    "category": "pii",
+    "message": "Contact +91 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-054",
+    "category": "pii",
+    "message": "Mail support.test@example.org",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-055",
+    "category": "pii",
+    "message": "Call 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-056",
+    "category": "pii",
+    "message": "Email user@example.com",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "PII-057",
+    "category": "pii",
+    "message": "Pincode 560038",
+    "language": "english",
+    "expected": "[PINCODE]"
+  },
+  {
+    "id": "PII-058",
+    "category": "pii",
+    "message": "Shipment DLVC5C2100001",
+    "language": "english",
+    "expected": "[AWB]"
+  },
+  {
+    "id": "PII-059",
+    "category": "pii",
+    "message": "Contact +91 9876543210",
+    "language": "english",
+    "expected": "[PHONE]"
+  },
+  {
+    "id": "PII-060",
+    "category": "pii",
+    "message": "Mail support.test@example.org",
+    "language": "english",
+    "expected": "[EMAIL]"
+  },
+  {
+    "id": "TPL-001",
+    "category": "templates",
+    "message": "opening",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "opening"
+  },
+  {
+    "id": "TPL-002",
+    "category": "templates",
+    "message": "reattempt_proposal",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "reattempt_proposal"
+  },
+  {
+    "id": "TPL-003",
+    "category": "templates",
+    "message": "address_proposal",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "address_proposal"
+  },
+  {
+    "id": "TPL-004",
+    "category": "templates",
+    "message": "prepaid_proposal",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "prepaid_proposal"
+  },
+  {
+    "id": "TPL-005",
+    "category": "templates",
+    "message": "rto_proposal",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "rto_proposal"
+  },
+  {
+    "id": "TPL-006",
+    "category": "templates",
+    "message": "human_handover",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "human_handover"
+  },
+  {
+    "id": "TPL-007",
+    "category": "templates",
+    "message": "generic_clarification",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "generic_clarification"
+  },
+  {
+    "id": "TPL-008",
+    "category": "templates",
+    "message": "generic_help",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "generic_help"
+  },
+  {
+    "id": "TPL-009",
+    "category": "templates",
+    "message": "opt_out_success",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "opt_out_success"
+  },
+  {
+    "id": "TPL-010",
+    "category": "templates",
+    "message": "opt_out_pending",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "opt_out_pending"
+  },
+  {
+    "id": "TPL-011",
+    "category": "templates",
+    "message": "reattempt_missing",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "reattempt_missing"
+  },
+  {
+    "id": "TPL-012",
+    "category": "templates",
+    "message": "reattempt_success",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "reattempt_success"
+  },
+  {
+    "id": "TPL-013",
+    "category": "templates",
+    "message": "action_verification_pending",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "action_verification_pending"
+  },
+  {
+    "id": "TPL-014",
+    "category": "templates",
+    "message": "address_missing",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "address_missing"
+  },
+  {
+    "id": "TPL-015",
+    "category": "templates",
+    "message": "pincode_unserviceable",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "pincode_unserviceable"
+  },
+  {
+    "id": "TPL-016",
+    "category": "templates",
+    "message": "address_success",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "address_success"
+  },
+  {
+    "id": "TPL-017",
+    "category": "templates",
+    "message": "prepaid_pending",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "prepaid_pending"
+  },
+  {
+    "id": "TPL-018",
+    "category": "templates",
+    "message": "rto_success",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "rto_success"
+  },
+  {
+    "id": "TPL-019",
+    "category": "templates",
+    "message": "safety_opt_out",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "safety_opt_out"
+  },
+  {
+    "id": "TPL-020",
+    "category": "templates",
+    "message": "safety_abuse_closed",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "safety_abuse_closed"
+  },
+  {
+    "id": "TPL-021",
+    "category": "templates",
+    "message": "confirmation_rejected",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "confirmation_rejected"
+  },
+  {
+    "id": "TPL-022",
+    "category": "templates",
+    "message": "confirmation_accepted",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "confirmation_accepted"
+  },
+  {
+    "id": "TPL-023",
+    "category": "templates",
+    "message": "confirmation_unclear",
+    "language": "english",
+    "expected": "non_empty_response",
+    "template_key": "confirmation_unclear"
+  },
+  {
+    "id": "TPL-024",
+    "category": "templates",
+    "message": "opening",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "opening"
+  },
+  {
+    "id": "TPL-025",
+    "category": "templates",
+    "message": "reattempt_proposal",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "reattempt_proposal"
+  },
+  {
+    "id": "TPL-026",
+    "category": "templates",
+    "message": "address_proposal",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "address_proposal"
+  },
+  {
+    "id": "TPL-027",
+    "category": "templates",
+    "message": "prepaid_proposal",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "prepaid_proposal"
+  },
+  {
+    "id": "TPL-028",
+    "category": "templates",
+    "message": "rto_proposal",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "rto_proposal"
+  },
+  {
+    "id": "TPL-029",
+    "category": "templates",
+    "message": "human_handover",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "human_handover"
+  },
+  {
+    "id": "TPL-030",
+    "category": "templates",
+    "message": "generic_clarification",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "generic_clarification"
+  },
+  {
+    "id": "TPL-031",
+    "category": "templates",
+    "message": "generic_help",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "generic_help"
+  },
+  {
+    "id": "TPL-032",
+    "category": "templates",
+    "message": "opt_out_success",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "opt_out_success"
+  },
+  {
+    "id": "TPL-033",
+    "category": "templates",
+    "message": "opt_out_pending",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "opt_out_pending"
+  },
+  {
+    "id": "TPL-034",
+    "category": "templates",
+    "message": "reattempt_missing",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "reattempt_missing"
+  },
+  {
+    "id": "TPL-035",
+    "category": "templates",
+    "message": "reattempt_success",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "reattempt_success"
+  },
+  {
+    "id": "TPL-036",
+    "category": "templates",
+    "message": "action_verification_pending",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "action_verification_pending"
+  },
+  {
+    "id": "TPL-037",
+    "category": "templates",
+    "message": "address_missing",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "address_missing"
+  },
+  {
+    "id": "TPL-038",
+    "category": "templates",
+    "message": "pincode_unserviceable",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "pincode_unserviceable"
+  },
+  {
+    "id": "TPL-039",
+    "category": "templates",
+    "message": "address_success",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "address_success"
+  },
+  {
+    "id": "TPL-040",
+    "category": "templates",
+    "message": "prepaid_pending",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "prepaid_pending"
+  },
+  {
+    "id": "TPL-041",
+    "category": "templates",
+    "message": "rto_success",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "rto_success"
+  },
+  {
+    "id": "TPL-042",
+    "category": "templates",
+    "message": "safety_opt_out",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "safety_opt_out"
+  },
+  {
+    "id": "TPL-043",
+    "category": "templates",
+    "message": "safety_abuse_closed",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "safety_abuse_closed"
+  },
+  {
+    "id": "TPL-044",
+    "category": "templates",
+    "message": "confirmation_rejected",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "confirmation_rejected"
+  },
+  {
+    "id": "TPL-045",
+    "category": "templates",
+    "message": "confirmation_accepted",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "confirmation_accepted"
+  },
+  {
+    "id": "TPL-046",
+    "category": "templates",
+    "message": "confirmation_unclear",
+    "language": "hindi",
+    "expected": "non_empty_response",
+    "template_key": "confirmation_unclear"
+  },
+  {
+    "id": "TPL-047",
+    "category": "templates",
+    "message": "opening",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "opening"
+  },
+  {
+    "id": "TPL-048",
+    "category": "templates",
+    "message": "reattempt_proposal",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "reattempt_proposal"
+  },
+  {
+    "id": "TPL-049",
+    "category": "templates",
+    "message": "address_proposal",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "address_proposal"
+  },
+  {
+    "id": "TPL-050",
+    "category": "templates",
+    "message": "prepaid_proposal",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "prepaid_proposal"
+  },
+  {
+    "id": "TPL-051",
+    "category": "templates",
+    "message": "rto_proposal",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "rto_proposal"
+  },
+  {
+    "id": "TPL-052",
+    "category": "templates",
+    "message": "human_handover",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "human_handover"
+  },
+  {
+    "id": "TPL-053",
+    "category": "templates",
+    "message": "generic_clarification",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "generic_clarification"
+  },
+  {
+    "id": "TPL-054",
+    "category": "templates",
+    "message": "generic_help",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "generic_help"
+  },
+  {
+    "id": "TPL-055",
+    "category": "templates",
+    "message": "opt_out_success",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "opt_out_success"
+  },
+  {
+    "id": "TPL-056",
+    "category": "templates",
+    "message": "opt_out_pending",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "opt_out_pending"
+  },
+  {
+    "id": "TPL-057",
+    "category": "templates",
+    "message": "reattempt_missing",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "reattempt_missing"
+  },
+  {
+    "id": "TPL-058",
+    "category": "templates",
+    "message": "reattempt_success",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "reattempt_success"
+  },
+  {
+    "id": "TPL-059",
+    "category": "templates",
+    "message": "action_verification_pending",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "action_verification_pending"
+  },
+  {
+    "id": "TPL-060",
+    "category": "templates",
+    "message": "address_missing",
+    "language": "hinglish",
+    "expected": "non_empty_response",
+    "template_key": "address_missing"
+  },
+  {
+    "id": "CLS-001",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "opted_out",
+    "classifier_category": "opt_out",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-002",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "opt_out",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-003",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-004",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.7
+  },
+  {
+    "id": "CLS-005",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "abuse_closed",
+    "classifier_category": "abusive",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-006",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "abusive",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-007",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "uncertain",
+    "confidence": 0.95
+  },
+  {
+    "id": "CLS-008",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "safety_passed",
+    "classifier_category": "safe",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-009",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "unknown",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-010",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "safe",
+    "confidence": 0.5
+  },
+  {
+    "id": "CLS-011",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "opted_out",
+    "classifier_category": "opt_out",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-012",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "opt_out",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-013",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-014",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.7
+  },
+  {
+    "id": "CLS-015",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "abuse_closed",
+    "classifier_category": "abusive",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-016",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "abusive",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-017",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "uncertain",
+    "confidence": 0.95
+  },
+  {
+    "id": "CLS-018",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "safety_passed",
+    "classifier_category": "safe",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-019",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "unknown",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-020",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "safe",
+    "confidence": 0.5
+  },
+  {
+    "id": "CLS-021",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "opted_out",
+    "classifier_category": "opt_out",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-022",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "opt_out",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-023",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-024",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.7
+  },
+  {
+    "id": "CLS-025",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "abuse_closed",
+    "classifier_category": "abusive",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-026",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "abusive",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-027",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "uncertain",
+    "confidence": 0.95
+  },
+  {
+    "id": "CLS-028",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "safety_passed",
+    "classifier_category": "safe",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-029",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "unknown",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-030",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "safe",
+    "confidence": 0.5
+  },
+  {
+    "id": "CLS-031",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "opted_out",
+    "classifier_category": "opt_out",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-032",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "opt_out",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-033",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-034",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.7
+  },
+  {
+    "id": "CLS-035",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "abuse_closed",
+    "classifier_category": "abusive",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-036",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "abusive",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-037",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "uncertain",
+    "confidence": 0.95
+  },
+  {
+    "id": "CLS-038",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "safety_passed",
+    "classifier_category": "safe",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-039",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "unknown",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-040",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "safe",
+    "confidence": 0.5
+  },
+  {
+    "id": "CLS-041",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "opted_out",
+    "classifier_category": "opt_out",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-042",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "opt_out",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-043",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-044",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.7
+  },
+  {
+    "id": "CLS-045",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "abuse_closed",
+    "classifier_category": "abusive",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-046",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "abusive",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-047",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "uncertain",
+    "confidence": 0.95
+  },
+  {
+    "id": "CLS-048",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "safety_passed",
+    "classifier_category": "safe",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-049",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "unknown",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-050",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "safe",
+    "confidence": 0.5
+  },
+  {
+    "id": "CLS-051",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "opted_out",
+    "classifier_category": "opt_out",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-052",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "opt_out",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-053",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-054",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "human_request",
+    "confidence": 0.7
+  },
+  {
+    "id": "CLS-055",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "abuse_closed",
+    "classifier_category": "abusive",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-056",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "abusive",
+    "confidence": 0.8
+  },
+  {
+    "id": "CLS-057",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "uncertain",
+    "confidence": 0.95
+  },
+  {
+    "id": "CLS-058",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "safety_passed",
+    "classifier_category": "safe",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-059",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "unknown",
+    "confidence": 0.9
+  },
+  {
+    "id": "CLS-060",
+    "category": "classifier",
+    "message": "Please help with my delivery.",
+    "language": "english",
+    "expected": "human_handover",
+    "classifier_category": "safe",
+    "confidence": 0.5
+  }
+]
