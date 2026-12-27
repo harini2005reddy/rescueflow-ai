@@ -27,6 +27,13 @@ class Settings(BaseSettings):
     REMINDER_DELAY_SECONDS: int = 86400
     REMINDER_POLL_INTERVAL_SECONDS: int = 30
 
+    # Automatic NDR discovery
+    NDR_POLLING_ENABLED: bool = False
+    NDR_POLL_INTERVAL_SECONDS: int = 300
+    NDR_POLL_BATCH_SIZE: int = 5
+    NDR_POLL_MAX_PAGES: int = 5
+    NDR_POLL_ADMIN_KEY: str = ""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

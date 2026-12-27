@@ -12,3 +12,6 @@ __all__ = [
 from backend.app.models.reminder import Reminder
 
 __all__.append("Reminder")
+
+from backend.app.models.ndr_polling_state import NDRPollingState
+__all__.append("NDRPollingState")

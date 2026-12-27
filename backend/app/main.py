@@ -1,5 +1,6 @@
 import asyncio
 import hashlib
+import secrets
 
 from contextlib import asynccontextmanager
 from datetime import date, datetime
@@ -12,12 +13,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.app.integrations.tms_client import TMSClient
-from backend.app.database.session import get_db
+from backend.app.database.session import get_db, SessionLocal
 from backend.app.models.shipment import Shipment
 from backend.app.models.action import Action
 from backend.app.services.action_service import ActionService
 from backend.app.models.conversation import Conversation
 from backend.app.models.message import Message
+from backend.app.models.ndr_polling_state import NDRPollingState
 from backend.app.ai.graph import process_message
 from backend.app.ai.pii_masker import safe_error_message
 from backend.app.ai.response_templates import format_response, normalize_language, format_transaction_message
@@ -33,6 +35,7 @@ from backend.app.core.config import settings
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.tms = TMSClient()
+    app.state.ndr_poll_lock = asyncio.Lock()
     app.state.eval_tms_clients = {}
 
     async def reminder_worker():
@@ -49,20 +52,49 @@ async def lifespan(app: FastAPI):
                 settings.REMINDER_POLL_INTERVAL_SECONDS
             )
 
+    async def ndr_poll_worker():
+        import logging
+
+        logger = logging.getLogger(__name__)
+
+        while True:
+            try:
+                await poll_open_ndrs(
+                    x_ndr_admin_key=settings.NDR_POLL_ADMIN_KEY
+                )
+            except Exception:
+                logger.exception("Automatic NDR polling cycle failed.")
+
+            await asyncio.sleep(
+                max(30, settings.NDR_POLL_INTERVAL_SECONDS)
+            )
+
     reminder_task = None
+    ndr_poll_task = None
 
     if settings.REMINDER_ENABLED:
         reminder_task = asyncio.create_task(reminder_worker())
 
+    if settings.NDR_POLLING_ENABLED:
+        if settings.NDR_POLL_ADMIN_KEY:
+            ndr_poll_task = asyncio.create_task(ndr_poll_worker())
+        else:
+            import logging
+            logging.getLogger(__name__).error(
+                "Automatic NDR polling is enabled, but the admin key is missing."
+            )
+
     try:
         yield
     finally:
-        if reminder_task is not None:
-            reminder_task.cancel()
-            try:
-                await reminder_task
-            except asyncio.CancelledError:
-                pass
+        for task in (reminder_task, ndr_poll_task):
+            if task is not None:
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+
 
         for client in app.state.eval_tms_clients.values():
             await client.close()
@@ -1228,6 +1260,309 @@ async def create_eval_conversation(
             status_code=502,
             detail="Unable to start evaluator conversation.",
         )
+
+
+@app.post("/api/admin/ndr/poll")
+async def poll_open_ndrs(
+    x_ndr_admin_key: str = Header(default="", alias="X-NDR-Admin-Key"),
+):
+    """
+    Discover open NDRs using a persistent pagination cursor.
+    Creates local conversations and opening messages only.
+    Does not send external customer messages.
+    """
+
+    configured_key = settings.NDR_POLL_ADMIN_KEY
+
+    if not configured_key:
+        raise HTTPException(
+            status_code=503,
+            detail="NDR polling admin key is not configured.",
+        )
+
+    if not secrets.compare_digest(x_ndr_admin_key, configured_key):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid admin key.",
+        )
+
+    batch_size = max(1, settings.NDR_POLL_BATCH_SIZE)
+    max_pages = max(1, settings.NDR_POLL_MAX_PAGES)
+
+    stats = {
+        "pages_scanned": 0,
+        "records_examined": 0,
+        "created": 0,
+        "skipped": 0,
+        "failed": 0,
+    }
+
+    async with app.state.ndr_poll_lock:
+        with SessionLocal() as db:
+            poll_state = db.get(NDRPollingState, 1)
+
+            if poll_state is None:
+                poll_state = NDRPollingState(
+                    id=1,
+                    next_page=1,
+                    next_record_index=0,
+                    last_status="not_started",
+                )
+                db.add(poll_state)
+                db.commit()
+                db.refresh(poll_state)
+
+            page = max(1, poll_state.next_page)
+            record_index = max(0, poll_state.next_record_index)
+
+            try:
+                while stats["pages_scanned"] < max_pages:
+                    result = await app.state.tms.list_ndrs(
+                        status="open",
+                        page=page,
+                        per_page=50,
+                    )
+
+                    records = result.get("data") or []
+                    stats["pages_scanned"] += 1
+
+                    if not records:
+                        page = 1
+                        record_index = 0
+                        poll_state.next_page = page
+                        poll_state.next_record_index = record_index
+                        break
+
+                    if record_index >= len(records):
+                        next_page = result.get("next_page")
+
+                        if next_page is None:
+                            page = 1
+                            record_index = 0
+                            poll_state.next_page = page
+                            poll_state.next_record_index = record_index
+                            break
+
+                        page = int(next_page)
+                        record_index = 0
+                        poll_state.next_page = page
+                        poll_state.next_record_index = record_index
+                        db.commit()
+                        continue
+
+                    while record_index < len(records):
+                        if stats["created"] >= batch_size:
+                            break
+
+                        ndr = records[record_index]
+                        awb = str(ndr.get("awb") or "").strip()
+                        record_failed = False
+
+                        stats["records_examined"] += 1
+
+                        try:
+                            if not awb:
+                                stats["skipped"] += 1
+                            else:
+                                shipment = db.execute(
+                                    select(Shipment).where(
+                                        Shipment.awb == awb
+                                    )
+                                ).scalar_one_or_none()
+
+                                existing = None
+
+                                if shipment is not None:
+                                    existing = db.execute(
+                                        select(Conversation.id)
+                                        .where(
+                                            Conversation.shipment_id
+                                            == shipment.id
+                                        )
+                                        .limit(1)
+                                    ).first()
+
+                                if existing is not None:
+                                    stats["skipped"] += 1
+                                else:
+                                    tms_result = (
+                                        await app.state.tms.get_shipment(awb)
+                                    )
+
+                                    shipment = get_or_create_shipment(
+                                        db,
+                                        awb,
+                                        tms_result,
+                                    )
+
+                                    existing = db.execute(
+                                        select(Conversation.id)
+                                        .where(
+                                            Conversation.shipment_id
+                                            == shipment.id
+                                        )
+                                        .limit(1)
+                                    ).first()
+
+                                    if existing is not None:
+                                        stats["skipped"] += 1
+                                    else:
+                                        customer = ndr.get("customer") or {}
+
+                                        if isinstance(customer, dict):
+                                            customer_name = (
+                                                customer.get("name")
+                                                or customer.get("customer_name")
+                                                or "Customer"
+                                            )
+                                            language = normalize_language(
+                                                customer.get("preferred_language")
+                                                or customer.get("language")
+                                            )
+                                        else:
+                                            customer_name = "Customer"
+                                            language = "english"
+
+                                        reason = (
+                                            ndr.get("courier_remark")
+                                            or ndr.get("reason_code")
+                                            or "Delivery attempt unsuccessful"
+                                        )
+
+                                        initial_state = {
+                                            "conversation_id": "",
+                                            "awb": awb,
+                                            "customer_name": customer_name,
+                                            "messages": [],
+                                            "latest_message": "",
+                                            "ndr_reason": reason,
+                                            "language": language,
+                                            "current_state": "new",
+                                            "is_opted_out": False,
+                                            "is_abusive": False,
+                                            "requires_human": False,
+                                            "action_confirmed": False,
+                                            "missing_fields": [],
+                                            "source": "automatic_ndr_poll",
+                                        }
+
+                                        conversation = Conversation(
+                                            shipment_id=shipment.id,
+                                            language=language,
+                                            status="active",
+                                            current_state="new",
+                                            state_data=initial_state,
+                                        )
+
+                                        db.add(conversation)
+                                        db.flush()
+
+                                        initial_state["conversation_id"] = str(
+                                            conversation.id
+                                        )
+
+                                        opening_message = format_response(
+                                            "opening",
+                                            language,
+                                            customer_name=customer_name,
+                                            reason=reason,
+                                        )
+
+                                        initial_state["messages"] = [{
+                                            "role": "assistant",
+                                            "content": opening_message,
+                                        }]
+
+                                        conversation.state_data = initial_state
+
+                                        db.add(
+                                            Message(
+                                                conversation_id=conversation.id,
+                                                role="assistant",
+                                                content=opening_message,
+                                                language=language,
+                                            )
+                                        )
+
+                                        db.commit()
+                                        schedule_reminder(
+                                            db,
+                                            conversation.id,
+                                        )
+                                        stats["created"] += 1
+
+                        except Exception:
+                            db.rollback()
+                            stats["failed"] += 1
+                            record_failed = True
+                            import logging
+                            logging.getLogger(__name__).exception(
+                                "Failed to process an NDR record."
+                            )
+
+                        # Keep the cursor on failed records for retry.
+                        if record_failed:
+                            break
+
+                        # Advance only after success or an intentional skip.
+                        record_index += 1
+                        poll_state = db.get(NDRPollingState, 1)
+                        poll_state.next_page = page
+                        poll_state.next_record_index = record_index
+                        db.commit()
+
+                    if stats["failed"] > 0:
+                        break
+
+                    if stats["created"] >= batch_size:
+                        break
+
+                    if record_index >= len(records):
+                        next_page = result.get("next_page")
+
+                        if next_page is None:
+                            page = 1
+                            record_index = 0
+                        else:
+                            page = int(next_page)
+                            record_index = 0
+
+                        poll_state = db.get(NDRPollingState, 1)
+                        poll_state.next_page = page
+                        poll_state.next_record_index = record_index
+                        db.commit()
+
+                        if next_page is None:
+                            break
+
+                poll_state = db.get(NDRPollingState, 1)
+                poll_state.last_polled_at = datetime.now(ZoneInfo("UTC"))
+                poll_state.last_status = (
+                    "partial_failure" if stats["failed"] else "completed"
+                )
+                poll_state.records_created += stats["created"]
+                poll_state.records_skipped += stats["skipped"]
+                db.commit()
+
+            except Exception:
+                db.rollback()
+                import logging
+                logging.getLogger(__name__).exception(
+                    "Persistent NDR polling failed."
+                )
+                raise HTTPException(
+                    status_code=502,
+                    detail="Unable to retrieve open NDRs from TMS.",
+                )
+
+    return {
+        "success": True,
+        "message": "NDR polling completed. No external messages were sent.",
+        **stats,
+        "next_page": page,
+        "next_record_index": record_index,
+    }
+
 
 # ==================================================
 # CONVERSATION OPERATIONS
