@@ -398,12 +398,14 @@ async def get_ndrs(
     ),
     page: int = Query(default=1, ge=1),
     per_page: int = Query(default=50, ge=1, le=100),
+    awb: str | None = Query(default=None, min_length=5, max_length=100),
 ):
     try:
         return await app.state.tms.list_ndrs(
             status=status,
             page=page,
             per_page=per_page,
+            awb=awb,
         )
 
     except Exception:

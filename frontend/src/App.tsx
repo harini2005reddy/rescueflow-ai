@@ -80,7 +80,12 @@ function App() {
     setError('')
     try {
       const response = await api.get('/api/ndr', {
-        params: { status: nextStatus, page: nextPage, per_page: 10 }
+        params: {
+          status: nextStatus,
+          page: nextPage,
+          per_page: 10,
+          awb: search.trim() || undefined,
+        }
       })
       setRecords(response.data.data || [])
       setTotal(response.data.total || 0)
@@ -95,17 +100,14 @@ function App() {
   }
 
   useEffect(() => {
-    void loadNdrs(1, status)
-  }, [status])
+    const timer = window.setTimeout(() => {
+      void loadNdrs(1, status)
+    }, 400)
 
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase()
-    if (!query) return records
-    return records.filter(item =>
-      [item.awb, item.customer.name, item.brand, item.reason_code]
-        .some(value => value?.toLowerCase().includes(query))
-    )
-  }, [records, search])
+    return () => window.clearTimeout(timer)
+  }, [status, search])
+
+  const filtered = records
 
   const codTotal = records.reduce((sum, item) => sum + (item.cod_amount || 0), 0)
   const reasons = useMemo(() => {
